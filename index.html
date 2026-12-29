@@ -734,6 +734,379 @@ BANK["MLS-C01"]=[
 ];
 </script>
 <script>
+/* Fatos-base por certificação: [índice do domínio, termo, definição, cenário].
+   Cada fato gera questões em formatos diferentes (descrição, cenário, definição
+   e situação de uso), sorteadas a cada tentativa. */
+var FACTS={};
+FACTS["CLF-C02"]=[
+[0,"Elasticidade","capacidade de aumentar e reduzir recursos automaticamente conforme a demanda, pagando só pelo uso","Uma loja virtual tem pico de acessos na Black Friday e pouco movimento no resto do ano, sem querer pagar por servidores ociosos"],
+[0,"Alta disponibilidade","desenho que mantém a aplicação funcionando mesmo com a falha de um componente ou data center","Um sistema de pagamentos não pode parar se um único data center apresentar falha"],
+[0,"Tolerância a falhas","capacidade de continuar operando sem interrupção mesmo quando um componente falha","Um serviço crítico precisa seguir respondendo durante a falha de uma instância, sem que o usuário perceba"],
+[0,"Economia de escala","redução de custos obtida porque o provedor compra e opera infraestrutura em volumes enormes","Uma pequena empresa quer preços de infraestrutura menores do que conseguiria negociando hardware sozinha"],
+[0,"Modelo de responsabilidade compartilhada","divisão em que a AWS protege a infraestrutura da nuvem e o cliente protege o que coloca nela","Uma equipe quer saber quem responde pela segurança física dos servidores e quem responde pelas senhas dos usuários"],
+[0,"Região da AWS","área geográfica isolada com várias zonas de disponibilidade, onde os dados podem ficar por exigência legal","Uma empresa brasileira precisa manter os dados dos clientes fisicamente no país por exigência regulatória"],
+[0,"Provisionamento sob demanda","obter recursos de computação em minutos, sem contratos longos nem compra de hardware","Um time precisa de 20 servidores para um teste que começa hoje e termina na semana que vem"],
+[1,"AWS IAM","serviço que controla quem pode acessar o quê na conta, com usuários, grupos, funções e políticas","Uma empresa quer dar acesso de leitura ao financeiro e acesso total apenas aos administradores"],
+[1,"Autenticação multifator (MFA)","camada extra de login que exige um segundo fator além da senha","A conta principal da empresa precisa de proteção adicional mesmo se a senha vazar"],
+[1,"AWS Shield","serviço de proteção contra ataques distribuídos de negação de serviço (DDoS)","Um site de notícias sofre ataques volumétricos que tentam tirá-lo do ar"],
+[1,"AWS WAF","firewall de aplicação web que filtra requisições maliciosas como injeção de SQL e XSS","Uma aplicação web precisa bloquear tentativas de injeção de SQL vindas da internet"],
+[1,"Amazon GuardDuty","serviço que detecta comportamento malicioso e ameaças analisando logs e atividade da conta","A equipe de segurança quer ser avisada se uma instância começar a minerar criptomoedas"],
+[1,"AWS KMS","serviço gerenciado para criar e controlar chaves de criptografia usadas pelos outros serviços","Dados sensíveis precisam ser criptografados com chaves cuja rotação e uso sejam auditáveis"],
+[1,"AWS Artifact","portal com relatórios de conformidade e acordos da AWS para auditorias","Um auditor pede as certificações de conformidade da infraestrutura onde o sistema roda"],
+[1,"Grupos de segurança (security groups)","firewall virtual no nível da instância que controla tráfego de entrada e saída","Um servidor web deve aceitar tráfego HTTP de qualquer lugar, mas SSH apenas do IP do escritório"],
+[2,"Amazon EC2","serviço de servidores virtuais redimensionáveis na nuvem, com controle total do sistema operacional","Uma aplicação legada precisa de um servidor Linux dedicado com configurações específicas do sistema"],
+[2,"Amazon S3","armazenamento de objetos durável e praticamente ilimitado, acessado por API e HTTP","Milhões de fotos de usuários precisam ser guardadas com alta durabilidade e acesso pela web"],
+[2,"Amazon RDS","banco de dados relacional gerenciado, com backups, patches e failover automáticos","Um sistema usa MySQL e a equipe não quer cuidar de backup nem de atualização do banco"],
+[2,"Amazon DynamoDB","banco de dados NoSQL chave-valor gerenciado, com latência de milissegundos em qualquer escala","Um jogo online precisa ler e gravar o estado de milhões de jogadores com latência mínima"],
+[2,"AWS Lambda","serviço que executa código em resposta a eventos, sem provisionar servidores","Toda vez que uma imagem é enviada, uma miniatura deve ser gerada automaticamente sem manter servidor ligado"],
+[2,"Amazon VPC","rede privada isolada na nuvem, com sub-redes, rotas e controles próprios","Os servidores de banco de dados devem ficar numa rede isolada, sem acesso direto da internet"],
+[2,"Elastic Load Balancing","serviço que distribui o tráfego de entrada entre vários alvos saudáveis","O tráfego de um site deve ser repartido entre instâncias em zonas diferentes, ignorando as com falha"],
+[2,"Amazon CloudFront","rede de entrega de conteúdo que usa locais de borda para reduzir a latência global","Usuários em vários países reclamam que as imagens do site demoram para carregar"],
+[2,"Amazon Route 53","serviço de DNS gerenciado, com roteamento por latência, geografia e saúde dos endpoints","O domínio da empresa deve apontar para a região mais próxima de cada usuário"],
+[2,"Amazon CloudWatch","serviço de monitoramento de métricas, logs e alarmes dos recursos da AWS","A equipe quer um alarme quando a CPU dos servidores passar de 80% por vários minutos"],
+[2,"Auto Scaling","recurso que ajusta automaticamente o número de instâncias conforme a demanda","Durante o pico, novas instâncias devem entrar sozinhas; fora dele, devem ser desligadas para economizar"],
+[3,"AWS Budgets","ferramenta para definir orçamentos e receber alertas quando o gasto se aproxima do limite","O financeiro quer ser avisado por e-mail se a conta passar de R$ 5 mil no mês"],
+[3,"AWS Cost Explorer","ferramenta para visualizar, entender e analisar custos e uso ao longo do tempo","A gestão quer descobrir qual serviço fez a fatura subir nos últimos três meses"],
+[3,"Savings Plans","compromisso de uso por 1 ou 3 anos que reduz o preço de computação em troca de previsibilidade","Uma carga estável rodará por anos e a empresa aceita compromisso para pagar menos por hora"]
+];
+FACTS["AIF-C01"]=[
+[0,"Aprendizado supervisionado","treinamento com dados rotulados para prever um resultado conhecido, como preço ou categoria","Uma empresa tem histórico de vendas com o resultado de cada negociação e quer prever quais propostas serão fechadas"],
+[0,"Aprendizado não supervisionado","descoberta de padrões e grupos em dados sem rótulos prévios","Uma loja quer agrupar clientes por comportamento de compra sem ter categorias definidas antes"],
+[0,"Overfitting","quando o modelo decora os dados de treino e generaliza mal para dados novos","Um modelo acerta 99% no treino, mas erra muito quando entra em produção"],
+[0,"Dados de treinamento e validação","conjuntos separados para ensinar o modelo e medir seu desempenho em dados não vistos","Uma equipe quer estimar como o modelo se sairá com clientes novos antes de lançá-lo"],
+[0,"Inferência","uso de um modelo já treinado para gerar previsões a partir de dados novos","Um aplicativo precisa classificar cada foto enviada pelo usuário em tempo real"],
+[0,"Viés nos dados","distorção sistemática nos dados históricos que faz o modelo tratar grupos de forma injusta","Um modelo de crédito treinado só com aprovações antigas passa a negar perfis semelhantes aos historicamente excluídos"],
+[1,"Modelo fundacional","modelo grande pré-treinado em dados vastos, adaptável a muitas tarefas diferentes","Uma empresa quer resumir textos, responder perguntas e gerar código sem treinar um modelo do zero"],
+[1,"Token","unidade de texto processada por um modelo de linguagem, usada para medir contexto e custo","A fatura de um chatbot é calculada pela quantidade de texto de entrada e saída processado"],
+[1,"Janela de contexto","quantidade máxima de texto que o modelo considera de uma só vez numa conversa","Um assistente precisa lembrar de instruções dadas no início de uma conversa longa"],
+[1,"Temperatura","parâmetro que controla o quanto as respostas do modelo são previsíveis ou criativas","Um gerador de slogans deve produzir respostas mais variadas e criativas a cada tentativa"],
+[1,"Engenharia de prompt","prática de formular instruções e exemplos para guiar o modelo à resposta desejada","Um analista quer respostas sempre num formato de tabela, incluindo exemplos no pedido ao modelo"],
+[1,"Alucinação","geração de conteúdo falso ou inventado com aparência de verdade","Um chatbot cita uma lei que não existe ao responder uma dúvida jurídica"],
+[1,"Embeddings","representações numéricas que capturam o significado de textos para busca por similaridade","Um sistema de busca deve encontrar documentos pelo sentido da pergunta, não só pelas palavras exatas"],
+[2,"Amazon Bedrock","serviço gerenciado que dá acesso por API a modelos fundacionais de vários provedores","Uma empresa quer usar modelos de linguagem de diferentes fornecedores sem gerenciar infraestrutura"],
+[2,"RAG (geração aumentada por recuperação)","técnica que busca documentos relevantes e os inclui no prompt para fundamentar a resposta","Um assistente interno deve responder com base nos manuais atualizados da empresa, citando as fontes"],
+[2,"Amazon Rekognition","serviço de análise de imagens e vídeos, como detecção de objetos, rostos e texto","Uma plataforma quer moderar fotos enviadas por usuários detectando conteúdo impróprio"],
+[2,"Amazon Comprehend","serviço de processamento de linguagem natural para sentimento, entidades e tópicos em texto","Uma empresa quer medir o sentimento de milhares de avaliações de clientes automaticamente"],
+[2,"Amazon Lex","serviço para construir chatbots e interfaces de conversa por voz e texto","Um atendimento ao cliente quer um robô que entenda pedidos e consulte o status de encomendas"],
+[2,"Amazon Personalize","serviço gerenciado de recomendações personalizadas em tempo real","Uma loja virtual quer sugerir produtos diferentes para cada visitante conforme seu histórico"],
+[2,"Amazon Textract","serviço que extrai texto e dados estruturados de documentos e formulários escaneados","Notas fiscais em papel precisam virar dados estruturados para o sistema financeiro"],
+[2,"Fine-tuning","ajuste de um modelo pré-treinado com dados próprios para especializá-lo numa tarefa","Um modelo geral deve aprender o tom e o vocabulário específico dos relatórios de uma empresa"],
+[3,"IA responsável","práticas para desenvolver IA de forma justa, transparente, segura e com supervisão humana","Uma empresa quer garantir que seu sistema de triagem de currículos não discrimine candidatos"],
+[3,"Explicabilidade","capacidade de entender e justificar como o modelo chegou a uma decisão","Um banco precisa explicar a um cliente por que seu pedido de crédito foi negado pelo modelo"],
+[3,"Supervisão humana (human-in-the-loop)","revisão por pessoas de decisões do modelo em casos sensíveis ou de baixa confiança","Diagnósticos sugeridos por IA devem ser confirmados por um médico antes de virar conduta"],
+[3,"Guardrails","controles que filtram entradas e saídas do modelo conforme políticas de conteúdo e segurança","Um chatbot público não deve responder com conteúdo ofensivo nem revelar dados pessoais"],
+[4,"Criptografia em trânsito e em repouso","proteção dos dados durante a transmissão e quando armazenados","Dados de clientes usados por um modelo precisam estar protegidos na rede e no armazenamento"],
+[4,"Governança de dados","políticas e controles sobre quem acessa, usa e compartilha dados e modelos","Uma empresa precisa auditar quem acessou os dados de treino e para qual finalidade"],
+[4,"Amazon SageMaker AI","plataforma para preparar dados, treinar, implantar e monitorar modelos de ML em escala","Uma equipe de ciência de dados quer treinar e publicar modelos com controle de versões e monitoramento"]
+];
+FACTS["SAA-C03"]=[
+[0,"IAM role para EC2","credenciais temporárias assumidas pela instância, sem chaves gravadas no código","Uma aplicação em servidor virtual precisa ler um bucket sem guardar chaves de acesso no código-fonte"],
+[0,"Política de bucket do S3","regras de acesso aplicadas ao bucket, podendo exigir criptografia e origem específica","Um bucket só deve aceitar acessos vindos da rede privada da empresa e com criptografia ativada"],
+[0,"AWS WAF com ALB","filtragem de requisições web maliciosas na frente do balanceador de carga","Um site atrás de balanceador sofre tentativas de injeção de SQL e precisa filtrá-las"],
+[0,"Criptografia SSE-KMS","criptografia de objetos com chaves gerenciadas e auditáveis pelo cliente","Arquivos sensíveis no armazenamento de objetos exigem chaves com rotação e trilha de uso"],
+[0,"Security group de banco de dados","regra que permite acesso ao banco apenas a partir dos servidores da aplicação","O banco de dados só deve aceitar conexões vindas da camada de aplicação, nunca da internet"],
+[0,"AWS Secrets Manager","armazenamento de segredos com rotação automática de credenciais","A senha do banco de dados deve ser trocada automaticamente a cada 30 dias sem downtime"],
+[0,"VPC endpoint de gateway","acesso privado a serviços como S3 e DynamoDB sem passar pela internet","Instâncias em rede privada precisam acessar o armazenamento de objetos sem NAT nem internet"],
+[0,"Princípio do menor privilégio","conceder apenas as permissões estritamente necessárias para cada função","Um relatório automático só precisa ler um bucket específico e nada mais na conta"],
+[1,"Auto Scaling multi-AZ","grupo que mantém instâncias em várias zonas e substitui as que falham","Um site deve continuar no ar mesmo se uma zona de disponibilidade inteira cair"],
+[1,"RDS Multi-AZ","réplica síncrona em outra zona com failover automático do banco de dados","O banco de dados principal falhou e a aplicação deve voltar a funcionar em minutos sem perda de dados"],
+[1,"Fila SQS com DLQ","desacoplamento de pedidos com fila e destino separado para mensagens que falham repetidamente","Pedidos não podem se perder se o processamento cair, e os problemáticos devem ir para análise separada"],
+[1,"Route 53 com failover","DNS que direciona o tráfego para um destino saudável quando o principal falha","Se a região principal cair, os usuários devem ser enviados automaticamente para a região reserva"],
+[1,"Backup e point-in-time recovery","restauração do banco para qualquer instante dentro da janela de retenção","Um erro apagou registros às 14h e é preciso voltar o banco para as 13h55"],
+[1,"Arquitetura desacoplada","componentes independentes que se comunicam por filas ou eventos, sem depender um do outro","O recebimento de pedidos deve continuar mesmo quando o serviço de faturamento está fora do ar"],
+[1,"Health checks do ALB","verificações que retiram alvos doentes da distribuição de tráfego","Uma instância travada deve parar de receber visitas automaticamente até se recuperar"],
+[2,"Réplicas de leitura do RDS","cópias do banco que absorvem consultas de leitura e relatórios","Relatórios pesados estão sobrecarregando o banco principal usado pelas transações"],
+[2,"Amazon ElastiCache","cache em memória gerenciado para reduzir latência e carga no banco de dados","Consultas repetidas ao mesmo catálogo de produtos devem responder em milissegundos"],
+[2,"Amazon CloudFront","entrega de conteúdo a partir de locais de borda próximos aos usuários","Um site global quer reduzir o tempo de carregamento de imagens e vídeos em outros continentes"],
+[2,"AWS Global Accelerator","roteamento pela rede global da AWS até o endpoint saudável mais próximo","Uma API dinâmica usada no mundo todo sofre latência alta até a região principal"],
+[2,"DynamoDB com DAX","cache em memória específico que acelera leituras de tabelas NoSQL","Uma tabela de sessões precisa de leituras em microssegundos para milhões de usuários"],
+[2,"Instâncias com armazenamento NVMe local","discos locais de altíssimo desempenho para dados temporários e cache","Um processamento temporário precisa de disco local extremamente rápido, sem persistência"],
+[2,"S3 Transfer Acceleration","upload acelerado de arquivos grandes usando a rede de borda da AWS","Filiais em outros países enviam arquivos de vários gigabytes para um bucket central"],
+[3,"Instâncias Spot","capacidade ociosa com grande desconto, podendo ser interrompida com aviso","Um processamento em lote noturno tolera interrupções e deve custar o mínimo possível"],
+[3,"S3 Intelligent-Tiering","classe que move objetos entre níveis de acesso automaticamente conforme o uso","Arquivos têm padrão de acesso imprevisível e ninguém quer gerenciar classes manualmente"],
+[3,"S3 Glacier Deep Archive","arquivamento de longo prazo com o menor custo e recuperação em horas","Cópias de segurança de sete anos precisam ser guardadas pelo menor preço possível"],
+[3,"Savings Plans de computação","compromisso de gasto por hora que reduz preços de EC2, Lambda e Fargate","A empresa tem uso contínuo de computação e aceita compromisso para reduzir a fatura"],
+[3,"Rightsizing com Compute Optimizer","recomendações de tamanho ideal de instâncias com base no uso real","Vários servidores estão superdimensionados e a equipe quer saber quais reduzir"],
+[3,"Desligar ambientes fora do horário","agendamento para parar recursos de desenvolvimento à noite e nos fins de semana","Ambientes de teste ficam ligados 24 horas, mas só são usados em horário comercial"]
+];
+</script>
+<script>
+FACTS["DVA-C03"]=[
+[0,"Lambda layers","pacotes reutilizáveis de bibliotecas compartilhadas entre várias funções","Dez funções usam a mesma biblioteca de validação e a equipe não quer duplicá-la em cada pacote"],
+[0,"API Gateway com autorizador Lambda","função que valida tokens ou regras próprias antes de a requisição chegar ao backend","Uma API deve rejeitar chamadas sem um token válido emitido pelo sistema de login da empresa"],
+[0,"DynamoDB Streams","fluxo de alterações item a item que pode disparar processamento em tempo quase real","Cada novo pedido gravado na tabela deve atualizar um índice de busca automaticamente"],
+[0,"URL pré-assinada do S3","link temporário que autoriza upload ou download direto sem expor credenciais","O navegador do usuário deve enviar um arquivo grande direto ao armazenamento, sem passar pelo servidor"],
+[0,"SQS FIFO","fila que preserva a ordem e evita duplicidade de mensagens","Transações financeiras precisam ser processadas exatamente na ordem em que foram criadas"],
+[0,"EventBridge","barramento de eventos que roteia eventos entre serviços e aplicações por regras","Quando um pedido é criado, vários sistemas diferentes devem ser avisados ao mesmo tempo"],
+[0,"Step Functions","orquestração de fluxos de trabalho com estados, retries e tratamento de erro","Um processo de aprovação tem etapas sequenciais, esperas e caminhos de erro bem definidos"],
+[0,"AppSync","serviço gerenciado de APIs GraphQL com sincronização em tempo real","Um aplicativo móvel precisa buscar exatamente os campos necessários e receber atualizações ao vivo"],
+[0,"Idempotência","propriedade de processar a mesma requisição várias vezes sem efeito duplicado","Uma fila pode entregar a mesma mensagem duas vezes e o cliente não pode ser cobrado em dobro"],
+[1,"Amazon Cognito","serviço de cadastro, login e federação de identidade de usuários de aplicações","Um aplicativo precisa de cadastro e login com Google sem a equipe construir esse sistema"],
+[1,"Secrets Manager com rotação","segredos armazenados com troca automática de credenciais","A aplicação usa uma senha de banco que deve ser rotacionada sem redeploy"],
+[1,"Criptografia do lado do cliente","dados criptografados antes de sair da aplicação, com chaves sob controle do cliente","Nem o provedor de armazenamento deve conseguir ler o conteúdo dos arquivos enviados"],
+[1,"Políticas IAM de menor privilégio","permissões mínimas necessárias para cada função ou serviço","Uma função que só lê uma tabela não deve ter acesso ao restante da conta"],
+[1,"Validação de entrada na API","rejeição de requisições malformadas antes de chegarem à lógica de negócio","Uma API pública recebe payloads inválidos que quebram o backend e devem ser barrados na borda"],
+[1,"AWS KMS para criptografia de envelope","chaves de dados protegidas por uma chave mestra gerenciada","Arquivos grandes devem ser criptografados com chaves próprias protegidas por uma chave central auditável"],
+[1,"CORS configurado corretamente","regras que definem quais origens web podem chamar a API pelo navegador","Um site em outro domínio precisa chamar a API, mas origens desconhecidas devem ser bloqueadas"],
+[2,"CodePipeline","serviço de entrega contínua que automatiza build, teste e deploy a cada commit","Cada alteração aprovada no repositório deve passar por testes e chegar ao ambiente de homologação sozinha"],
+[2,"CodeBuild","serviço gerenciado de compilação e testes que roda em contêineres efêmeros","A equipe não quer manter servidores só para compilar e testar o código"],
+[2,"Deploy canário","liberação gradual de uma nova versão para uma fração dos usuários antes da promoção total","Uma versão nova deve atender 5% do tráfego primeiro para validar métricas antes de ir para todos"],
+[2,"Blue/green deployment","dois ambientes idênticos em que o tráfego é trocado de uma vez, com rollback rápido","Se a nova versão apresentar erro, o tráfego deve voltar ao ambiente anterior em segundos"],
+[2,"CloudFormation","infraestrutura como código com templates declarativos e gerenciamento de stacks","Ambientes de teste e produção devem ser criados de forma idêntica a partir de código versionado"],
+[2,"AWS SAM","framework para definir aplicações serverless e testá-las localmente","Um time quer declarar funções, APIs e tabelas num template enxuto e depurar na própria máquina"],
+[2,"Elastic Beanstalk","plataforma que implanta aplicações web cuidando de capacidade, balanceamento e saúde","Uma aplicação web simples deve ir ao ar sem a equipe administrar servidores manualmente"],
+[3,"AWS X-Ray","rastreamento distribuído que mostra onde cada requisição gasta tempo entre serviços","Uma requisição lenta atravessa API, função e banco, e é preciso achar o gargalo"],
+[3,"CloudWatch Logs Insights","consultas interativas sobre logs para investigar erros e padrões","A equipe quer encontrar todas as ocorrências de um erro específico nos logs da última hora"],
+[3,"Alarmes do CloudWatch","alertas automáticos quando métricas ultrapassam limites definidos","O time deve ser avisado se a taxa de erros da API passar de 5% por vários minutos"],
+[3,"Visibility timeout do SQS","período em que a mensagem fica invisível enquanto é processada","Um processamento leva 10 minutos, mas a mensagem reaparece para outro consumidor após 30 segundos"],
+[3,"Dead-letter queue","fila separada para mensagens que falham repetidamente, para análise posterior","Mensagens com formato inválido estão travando o processamento e devem ser isoladas"]
+];
+FACTS["SOA-C03"]=[
+[0,"Alarmes compostos do CloudWatch","combinação de alarmes com lógica para reduzir alertas falsos","Um alerta só deve disparar se CPU alta e erros da aplicação acontecerem ao mesmo tempo"],
+[0,"CloudWatch Logs com filtros de métrica","transformação de padrões nos logs em métricas que geram alarmes","Cada ocorrência da palavra ERRO nos logs deve contar para um alarme de qualidade"],
+[0,"Agente unificado do CloudWatch","coletor instalado nos servidores para enviar logs e métricas do sistema operacional","É preciso monitorar memória e espaço em disco das instâncias, métricas que não vêm por padrão"],
+[0,"Amazon SNS","serviço de notificações que distribui mensagens para e-mail, SMS e outros destinos","Quando um alarme disparar, toda a equipe de plantão deve receber aviso por e-mail e SMS"],
+[0,"Dashboards do CloudWatch","painéis com gráficos de métricas de vários recursos e contas","A operação quer uma tela única com a saúde de todos os sistemas durante o plantão"],
+[0,"VPC Flow Logs","registro do tráfego de rede aceito e rejeitado nas interfaces da rede privada","É preciso investigar quais endereços tentaram acessar um servidor na madrugada"],
+[1,"AWS Backup","serviço centralizado de backups com políticas, retenção e cópia entre regiões","Backups de servidores, bancos e arquivos devem seguir uma única política com cópia em outra região"],
+[1,"Data Lifecycle Manager","automação de criação e expiração de snapshots de volumes","Snapshots diários de discos devem ser criados e apagados após 30 dias sem intervenção manual"],
+[1,"Auto Scaling com health check ELB","substituição automática de instâncias consideradas doentes pelo balanceador","Instâncias que param de responder ao balanceador devem ser trocadas automaticamente"],
+[1,"RDS Multi-AZ","failover automático do banco de dados para outra zona de disponibilidade","Se a zona do banco principal cair, a aplicação deve reconectar sozinha em minutos"],
+[1,"Route 53 health checks","verificações de saúde que retiram endpoints falhos do DNS","Usuários não devem ser enviados para uma região que está fora do ar"],
+[1,"Teste de restauração de backup","validação periódica de que os backups realmente podem ser restaurados","A empresa só descobriria um backup corrompido no dia do desastre, e quer evitar isso"],
+[2,"Systems Manager Patch Manager","aplicação automatizada de patches em frotas de servidores com janelas de manutenção","Duzentos servidores precisam receber atualizações de segurança no domingo de madrugada"],
+[2,"Systems Manager Run Command","execução remota de comandos em muitas instâncias sem abrir SSH","Um comando de diagnóstico deve rodar em toda a frota sem login manual em cada máquina"],
+[2,"CloudFormation StackSets","implantação do mesmo template em várias contas e regiões de uma vez","Uma regra de segurança deve ser aplicada em todas as contas da organização simultaneamente"],
+[2,"AMI padronizada (golden image)","imagem de servidor pré-configurada e aprovada para lançar instâncias consistentes","Todo servidor novo deve nascer com os agentes e configurações padrão da empresa"],
+[2,"AWS Config","avaliação contínua da conformidade das configurações dos recursos","A operação quer ser avisada se algum bucket ficar público ou um disco ficar sem criptografia"],
+[2,"Janela de manutenção do Systems Manager","agendamento de tarefas operacionais em horários aprovados","Reinicializações programadas só podem acontecer fora do horário comercial"],
+[3,"AWS CloudTrail","registro de auditoria de todas as chamadas de API feitas na conta","É preciso saber quem excluiu um recurso ontem e a partir de qual endereço"],
+[3,"IAM Access Analyzer","identificação de acessos externos e permissões não utilizadas","A segurança quer descobrir quais recursos estão acessíveis de fora da organização"],
+[3,"Amazon GuardDuty","detecção de ameaças com análise de logs e inteligência de segurança","Uma instância começou a se comunicar com endereços conhecidos de mineração de criptomoedas"],
+[3,"MFA para usuários privilegiados","segundo fator obrigatório para contas com poder administrativo","Administradores devem provar identidade com um código temporário além da senha"],
+[3,"Rotação de chaves de acesso","troca periódica das credenciais programáticas para reduzir risco de vazamento","Chaves antigas de desenvolvedores que saíram da empresa ainda estão ativas"],
+[4,"NAT gateway","saída para a internet de recursos em sub-redes privadas, sem exposição de entrada","Servidores internos precisam baixar atualizações sem aceitar conexões vindas da internet"],
+[4,"Route 53 alias para ALB","registro DNS que aponta o domínio para o balanceador, inclusive no domínio raiz","O domínio principal da empresa deve apontar para o balanceador de carga"],
+[4,"Security groups e NACLs","filtros de tráfego no nível da instância e da sub-rede, respectivamente","A operação quer bloquear um endereço malicioso em toda a sub-rede de uma vez"],
+[4,"VPC peering","conexão privada entre duas redes virtuais para comunicação interna","Dois sistemas em redes separadas precisam se falar sem passar pela internet pública"],
+[4,"Elastic IP","endereço IPv4 público fixo que pode ser movido entre instâncias","Um servidor precisa manter o mesmo IP público mesmo após ser substituído"]
+];
+FACTS["DEA-C01"]=[
+[0,"Glue crawler","descoberta automática de schema e catalogação de dados no armazenamento","Arquivos novos chegam toda hora a um bucket e devem aparecer catalogados para consulta sem trabalho manual"],
+[0,"AWS DMS com CDC","migração e replicação contínua de mudanças de um banco de origem","Um banco local deve ser replicado para a nuvem continuamente até o dia da virada"],
+[0,"Kinesis Data Streams","ingestão de eventos em tempo real com retenção para reprocessamento","Cliques de um site chegam a dezenas de milhares por segundo e precisam ser capturados sem perda"],
+[0,"Amazon MSK","Apache Kafka gerenciado para streaming de eventos","Uma empresa já usa Kafka e quer migrar os tópicos para um serviço gerenciado compatível"],
+[0,"Glue ETL com Spark","transformação distribuída de grandes volumes com código ou visual","Quinhentos gigabytes de JSON precisam virar tabelas limpas e particionadas toda madrugada"],
+[0,"Firehose","entrega gerenciada de streams para destinos como S3 e Redshift, com conversão de formato","Eventos de aplicativo devem cair no data lake já convertidos para Parquet, sem código de consumidor"],
+[0,"EventBridge para ingestão orientada a eventos","disparo de pipelines quando arquivos ou eventos chegam","Assim que um arquivo pousa no bucket, o pipeline de processamento deve começar sozinho"],
+[0,"Particionamento por data","organização dos arquivos por pastas de ano, mês e dia para leitura seletiva","Consultas de um único dia estão lendo anos de dados e custando caro"],
+[0,"Formato Parquet","formato colunar comprimido otimizado para consultas analíticas","Consultas SQL sobre o data lake devem ler só as colunas necessárias e custar menos"],
+[0,"Schema evolution no Glue","adaptação do catálogo quando novas colunas surgem nos arquivos de origem","Um sistema de origem adicionou uma coluna nova e o pipeline não pode quebrar"],
+[1,"Data lake em camadas","zonas de dados brutos, refinados e prontos para consumo no S3","Dados originais devem ser preservados, enquanto versões limpas alimentam os relatórios"],
+[1,"Amazon Redshift","data warehouse colunar para consultas analíticas pesadas e concorrentes","Analistas rodam junções entre bilhões de linhas com dezenas de usuários ao mesmo tempo"],
+[1,"AWS Lake Formation","governança e permissões finas por tabela e coluna sobre o data lake","Cada área da empresa só pode ver as tabelas e colunas autorizadas do data lake"],
+[1,"Glue Data Catalog","catálogo central de metadados usado por Athena, EMR e Redshift Spectrum","Várias ferramentas de consulta precisam enxergar as mesmas tabelas e schemas"],
+[1,"S3 Lifecycle para dados frios","transição automática de dados antigos para classes de arquivamento baratas","Dados com mais de um ano quase nunca são consultados, mas precisam ser mantidos"],
+[1,"Redshift Spectrum","consulta de dados no S3 diretamente a partir do data warehouse","Dados históricos no data lake devem ser cruzados com tabelas do warehouse sem importá-los"],
+[1,"Compactação de arquivos pequenos","junção de muitos arquivos pequenos em poucos arquivos grandes para leitura eficiente","Milhares de arquivos minúsculos estão deixando as consultas lentas e caras"],
+[2,"Step Functions para pipelines","orquestração de etapas com dependências, retries e alertas","Um pipeline diário tem etapas que dependem uma da outra e precisa avisar em caso de falha"],
+[2,"MWAA (Airflow gerenciado)","orquestração de pipelines com DAGs do Apache Airflow sem administrar servidores","A equipe já escreve DAGs de Airflow e quer rodar na nuvem sem manter a infraestrutura"],
+[2,"Glue Data Quality","regras automáticas de qualidade como completude, unicidade e faixas válidas","Antes de publicar a tabela, é preciso barrar dados com valores nulos ou duplicados"],
+[2,"Monitoramento de jobs no CloudWatch","métricas, logs e alarmes sobre a execução dos pipelines","A equipe quer ser avisada se o pipeline da madrugada falhar ou demorar demais"],
+[2,"Reprocessamento idempotente","capacidade de rodar o pipeline de novo sem duplicar dados","Uma falha no meio do processamento exige reexecutar o dia sem gerar registros repetidos"],
+[2,"Controle de custo no Athena com workgroups","limites de dados escaneados e separação de consultas por equipe","Uma consulta mal escrita escaneou terabytes e gerou uma fatura inesperada"],
+[3,"Criptografia SSE-KMS no data lake","criptografia dos dados com chaves controladas e auditáveis","Dados pessoais no data lake exigem chaves com política de acesso e trilha de uso"],
+[3,"Mascaramento de dados pessoais","ocultação ou substituição de campos sensíveis para ambientes de análise","Analistas precisam estudar padrões sem enxergar CPF e e-mail dos clientes"],
+[3,"Permissões por coluna no Lake Formation","controle de acesso granular que esconde colunas sensíveis de certos usuários","A equipe comercial pode ver vendas, mas não a coluna de margem de lucro"],
+[3,"VPC endpoints para serviços de dados","acesso privado aos serviços sem tráfego pela internet pública","Pipelines em rede privada devem acessar o armazenamento sem sair para a internet"],
+[3,"Auditoria com CloudTrail","registro de quem acessou ou alterou dados e configurações","A governança precisa saber quem consultou uma tabela sensível na semana passada"]
+];
+</script>
+<script>
+FACTS["MLA-C01"]=[
+[0,"SageMaker Feature Store","repositório de features consistente para treino e inferência, online e offline","Features calculadas no treino diferem das usadas em produção e o modelo perde desempenho"],
+[0,"SageMaker Data Wrangler","preparação e exploração visual de dados com transformações prontas","Um cientista quer limpar e transformar dados sem escrever todo o código de preparação"],
+[0,"Tratamento de valores ausentes","estratégias como imputação ou remoção para lidar com dados faltantes","Uma coluna importante tem 20% de valores vazios e o algoritmo não aceita nulos"],
+[0,"Codificação de variáveis categóricas","conversão de categorias em números por one-hot, target encoding ou embeddings","Uma coluna de cidade com milhares de valores precisa virar entrada numérica do modelo"],
+[0,"Balanceamento de classes","técnicas para lidar com classes raras, como pesos, oversampling e undersampling","Apenas 1% dos casos é fraude e o modelo aprende a responder sempre que não é fraude"],
+[0,"SageMaker Ground Truth","rotulagem de dados com humanos e aprendizado ativo para controle de qualidade","Milhares de imagens precisam ser rotuladas com revisão de qualidade antes do treino"],
+[0,"Divisão treino/validação/teste","separação dos dados para treinar, ajustar e avaliar sem contaminação","A equipe quer uma estimativa honesta do desempenho antes de lançar o modelo"],
+[0,"Normalização e padronização","ajuste da escala das features para algoritmos sensíveis a magnitude","Features em escalas muito diferentes estão dominando o aprendizado do modelo"],
+[1,"SageMaker Automatic Model Tuning","busca automatizada de hiperparâmetros para maximizar a métrica escolhida","Testar combinações de hiperparâmetros manualmente está consumindo semanas da equipe"],
+[1,"Algoritmos integrados do SageMaker","modelos prontos e otimizados como XGBoost, Linear Learner e K-Means","Uma equipe quer um baseline forte em dados tabulares sem implementar o algoritmo do zero"],
+[1,"Treinamento distribuído","uso de várias instâncias ou GPUs para treinar modelos grandes mais rápido","Um modelo de visão computacional levaria dias para treinar numa única máquina"],
+[1,"Validação cruzada","avaliação repetida em diferentes partições para estimar generalização","Com poucos dados, um único conjunto de validação dá estimativas instáveis de desempenho"],
+[1,"Métrica F1 e AUC-PR","medidas adequadas para classes desbalanceadas, além da acurácia","A acurácia está em 99%, mas o modelo não detecta nenhum caso da classe rara"],
+[1,"Regularização e early stopping","técnicas que freiam o sobreajuste durante o treinamento","O erro de treino cai, mas o de validação começa a subir após algumas épocas"],
+[1,"SageMaker JumpStart","modelos e soluções pré-treinados prontos para implantar e ajustar","Uma empresa quer começar com um modelo de linguagem pré-treinado em vez de treinar do zero"],
+[2,"Endpoints em tempo real do SageMaker","inferência síncrona de baixa latência com instâncias dedicadas","Um aplicativo precisa da previsão em milissegundos a cada requisição do usuário"],
+[2,"Serverless Inference","inferência que escala a zero e cobra por uso, ideal para tráfego esporádico","Um modelo é chamado poucas vezes ao dia e manter um endpoint ligado sairia caro"],
+[2,"Batch Transform","pontuação offline de grandes volumes sem endpoint permanente","Todo mês, milhões de registros devem ser pontuados de uma só vez durante a madrugada"],
+[2,"Variantes de produção e testes A/B","divisão do tráfego entre versões do modelo para comparar desempenho real","Uma nova versão do modelo deve atender 10% do tráfego antes de substituir a atual"],
+[2,"SageMaker Pipelines","orquestração de fluxos de ML com etapas de preparação, treino e registro","O processo de retreino tem várias etapas que precisam rodar em sequência e com rastreabilidade"],
+[2,"Model Registry","versionamento, aprovação e promoção de modelos entre ambientes","Só modelos aprovados pela governança podem ir para produção, com histórico de versões"],
+[3,"SageMaker Model Monitor","detecção de desvios nos dados e na qualidade das previsões em produção","O desempenho do modelo caiu porque o perfil dos dados de entrada mudou com o tempo"],
+[3,"Data drift e concept drift","mudanças na distribuição dos dados ou na relação entre entrada e saída","Clientes mudaram de comportamento e as previsões antigas já não refletem a realidade"],
+[3,"SageMaker Clarify","análise de viés e explicabilidade das previsões do modelo","É preciso verificar se o modelo trata grupos de clientes de forma desigual"],
+[3,"Retreinamento programado","atualização periódica do modelo com dados novos e validação antes da troca","Um modelo de demanda precisa aprender com as vendas mais recentes toda semana"],
+[3,"Criptografia e VPC no SageMaker","isolamento de rede e criptografia de dados de treino e modelos","Dados sensíveis de treino não podem trafegar pela internet pública"],
+[3,"IAM de menor privilégio para ML","permissões mínimas para notebooks, jobs de treino e endpoints","Um notebook de experimento não deve ter acesso aos dados de produção"],
+[3,"Registro de linhagem de modelos","rastreio de quais dados, código e parâmetros geraram cada modelo","Uma auditoria pede a origem completa do modelo que está em produção"]
+];
+FACTS["SAP-C03"]=[
+[0,"AWS Organizations com SCPs","políticas que impõem limites máximos de permissão em todas as contas","Nenhuma conta da empresa pode desativar o registro de auditoria, nem o administrador local"],
+[0,"IAM Identity Center","acesso único federado a várias contas com conjuntos de permissões por função","Funcionários devem entrar em dezenas de contas com um único login corporativo"],
+[0,"AWS Control Tower","criação de contas governadas com guardrails e linha de base padronizada","Cada nova conta deve nascer com rede, logs e regras de segurança já configurados"],
+[0,"Estratégia multi-conta","separação de cargas, ambientes e equipes em contas distintas para isolamento","Um erro num ambiente de teste não pode afetar a conta de produção nem sua fatura"],
+[0,"Faturamento consolidado","uma única fatura com compartilhamento de descontos entre contas","Planos de desconto comprados numa conta estão subutilizados enquanto outra paga preço cheio"],
+[0,"AWS Config agregador","visão central de conformidade de recursos de todas as contas","A governança quer um painel único de regras violadas em toda a organização"],
+[0,"GuardDuty e Security Hub centralizados","detecção e agregação de achados de segurança de todas as contas","A equipe de segurança precisa enxergar ameaças de 200 contas num só lugar"],
+[1,"Arquitetura multi-região ativo-ativo","aplicação funcionando em várias regiões ao mesmo tempo, com roteamento global","Usuários em três continentes precisam de baixa latência e continuidade se uma região cair"],
+[1,"Transit Gateway","hub central de rede que conecta muitas VPCs e redes locais com roteamento","Cinquenta redes privadas precisam se comunicar sem uma malha de conexões ponto a ponto"],
+[1,"Direct Connect com VPN de backup","circuito dedicado principal com túnel criptografado como contingência","A conexão com o data center não pode depender de um único caminho físico"],
+[1,"Arquitetura orientada a eventos","componentes desacoplados que reagem a eventos publicados num barramento","Novos pedidos devem disparar faturamento, estoque e notificação de forma independente"],
+[1,"Cache em múltiplas camadas","combinação de CDN, cache de aplicação e cache de banco para desempenho","Um portal global sofre latência e sobrecarga no banco durante campanhas"],
+[1,"Banco de dados global do DynamoDB","replicação multirregião ativa de tabelas NoSQL com baixa latência local","Usuários em vários países leem e gravam os mesmos dados com latência mínima"],
+[1,"Aurora Global Database","replicação entre regiões de banco relacional com failover rápido","Um sistema transacional precisa de cópia em outra região pronta para assumir em minutos"],
+[1,"Desenho para falha de AZ","distribuição de componentes entre zonas para sobreviver à perda de uma delas","A perda de um data center inteiro não pode derrubar a aplicação"],
+[2,"Otimização contínua de custos","revisão recorrente de uso, reservas e arquitetura para reduzir a fatura","A fatura cresceu 40% e a diretoria quer um plano de economia sem perder desempenho"],
+[2,"Rightsizing e eliminação de desperdício","ajuste de tamanhos e desligamento de recursos ociosos identificados por métricas","Relatórios mostram servidores e discos parados consumindo orçamento todo mês"],
+[2,"Melhoria de desempenho com métricas","uso de monitoramento para encontrar gargalos e validar mudanças","Uma aplicação ficou lenta após crescer e é preciso provar onde está o gargalo"],
+[2,"Automação de remediação","correção automática de desvios de configuração detectados por regras","Buckets que ficam públicos devem ser corrigidos automaticamente em minutos"],
+[2,"Atualização de arquitetura legada","substituição gradual de componentes antigos por serviços gerenciados","Um servidor monolítico caro deve virar serviços gerenciados sem parar a operação"],
+[2,"Observabilidade centralizada","métricas, logs e traces de todas as contas analisados num só lugar","Incidentes envolvem vários sistemas e a investigação hoje é feita conta por conta"],
+[2,"Gestão de cotas e limites","monitoramento e solicitação de aumento de limites antes que virem problema","Um lançamento de marketing pode estourar limites de serviço no meio da campanha"],
+[3,"AWS Application Migration Service","replicação contínua de servidores locais para a nuvem com virada planejada","Quinhentos servidores devem migrar com o mínimo de parada e possibilidade de retorno"],
+[3,"AWS DMS e SCT","conversão de schema e migração de dados entre bancos diferentes","Um banco Oracle local deve virar PostgreSQL gerenciado com replicação até a virada"],
+[3,"Estratégia dos 7 Rs de migração","classificação de aplicações entre re-hospedar, replataformar, refatorar e outras opções","Cada sistema do portfólio precisa de uma estratégia de migração adequada ao seu caso"],
+[3,"AWS DataSync","transferência acelerada e agendada de arquivos entre local e nuvem","Terabytes de arquivos de um servidor local devem ser sincronizados toda noite para a nuvem"],
+[3,"Família Snow","dispositivos físicos para transferir grandes volumes sem depender da rede","Um local remoto sem internet rápida precisa enviar 80 terabytes para a nuvem"],
+[3,"Modernização para contêineres","empacotamento de aplicações em contêineres gerenciados para portabilidade e escala","Aplicações em servidores dedicados devem escalar e ser implantadas de forma padronizada"]
+];
+FACTS["DOP-C02"]=[
+[0,"CodePipeline com aprovação manual","pausa do pipeline para aprovação humana antes da produção","Nenhuma versão chega à produção sem o aval do responsável pelo produto"],
+[0,"Testes automatizados no pipeline","execução de testes unitários e de integração a cada alteração","Regressões só são descobertas em produção porque ninguém roda os testes antes do deploy"],
+[0,"CodeArtifact","repositório gerenciado de pacotes e dependências para os builds","Bibliotecas internas devem ser versionadas e consumidas pelos pipelines com controle de acesso"],
+[0,"Estratégia de branches e trunk-based","fluxo de integração frequente em branch principal com revisões curtas","Branches longas geram conflitos enormes e atrasam entregas toda semana"],
+[0,"Deploy canário com rollback por alarme","liberação gradual com retorno automático se métricas piorarem","Uma versão defeituosa deve ser retirada sozinha antes de afetar todos os usuários"],
+[0,"Blue/green no ECS com CodeDeploy","troca de tráfego entre conjuntos de tarefas com validação e rollback","O serviço em contêineres precisa trocar de versão sem downtime e com retorno rápido"],
+[1,"CloudFormation com drift detection","detecção de alterações manuais fora do template de infraestrutura","Alguém mudou um recurso pelo console e a equipe quer descobrir desvios do padrão"],
+[1,"AWS CDK","definição de infraestrutura com linguagens de programação familiares","Desenvolvedores querem declarar infraestrutura em TypeScript com testes e reutilização"],
+[1,"Systems Manager State Manager","aplicação contínua de configurações desejadas nas instâncias","Todo servidor deve manter agentes e configurações padrão mesmo após mudanças manuais"],
+[1,"Imagens imutáveis de contêiner","artefatos versionados e inalteráveis promovidos entre ambientes","O que foi testado em homologação deve ser exatamente o que roda em produção"],
+[1,"Parameter Store e Secrets Manager no deploy","configurações e segredos fora do código, injetados na implantação","Senhas não podem ficar no repositório nem nos arquivos de configuração versionados"],
+[2,"Auto Scaling com instance refresh","substituição gradual de instâncias por nova imagem sem downtime","A frota deve receber a nova imagem aprovada mantendo a capacidade mínima saudável"],
+[2,"Arquitetura multi-AZ","distribuição entre zonas para tolerar a falha de um data center","A aplicação não pode cair se uma zona de disponibilidade sair do ar"],
+[2,"AWS Fault Injection Service","experimentos controlados de falha para validar a resiliência","A equipe quer provar que o sistema aguenta a perda de uma zona antes que ela aconteça de verdade"],
+[2,"Backups testados com AWS Backup","planos centralizados com restauração validada periodicamente","Backups existem há anos, mas ninguém sabe se a restauração funciona"],
+[3,"CloudWatch cross-account observability","métricas, logs e traces de várias contas numa conta central","O plantão precisa enxergar a saúde de todos os ambientes numa única tela"],
+[3,"AWS X-Ray e service map","mapa visual de serviços com latências e erros por trecho da requisição","Uma lentidão envolve vários microsserviços e é preciso localizar o trecho culpado"],
+[3,"Logs estruturados com ID de correlação","registros padronizados que permitem seguir uma requisição entre serviços","Investigar um erro exige cruzar logs de cinco sistemas sem nenhum identificador comum"],
+[3,"Alarmes compostos e detecção de anomalia","alertas inteligentes que reduzem ruído e detectam padrões fora do normal","A equipe recebe tantos alarmes falsos que passou a ignorar os verdadeiros"],
+[4,"Runbooks automatizados com SSM Automation","procedimentos de resposta executáveis com passos padronizados","A resposta a um incidente conhecido deve seguir passos automáticos e auditáveis"],
+[4,"EventBridge para resposta a eventos","reação automática a eventos de segurança e operação","Quando um recurso crítico é alterado, uma automação deve verificar e avisar na hora"],
+[4,"Gestão de incidentes com Systems Manager Incident Manager","coordenação de resposta com escalonamento e registro do incidente","Incidentes graves precisam de responsáveis, prazos e comunicação organizados"],
+[4,"Análise pós-incidente sem culpa","revisão estruturada de causas e ações de melhoria após falhas","A mesma falha se repete porque as lições do incidente anterior nunca viraram ação"],
+[5,"Varredura de vulnerabilidades no pipeline","análise de código e dependências antes da implantação","Bibliotecas com falhas conhecidas estão chegando à produção sem ninguém perceber"],
+[5,"Assinatura e verificação de imagens","garantia de que só contêineres aprovados são executados","Uma imagem alterada fora do pipeline não deve conseguir rodar no ambiente"],
+[5,"IAM roles temporárias no CI/CD","credenciais de curta duração assumidas pelo pipeline via OIDC","Chaves permanentes do pipeline vazaram uma vez e a equipe quer eliminar esse risco"],
+[5,"AWS Config e remediação automática","regras de conformidade com correção automática de desvios","Recursos fora do padrão de segurança devem ser corrigidos sem esperar revisão manual"],
+[5,"Segredos rotacionados automaticamente","troca periódica de credenciais sem intervenção nem downtime","Senhas de banco antigas e compartilhadas representam um risco crescente"]
+];
+</script>
+<script>
+FACTS["SCS-C02"]=[
+[0,"Amazon GuardDuty","detecção de ameaças com análise de logs, DNS e inteligência de segurança","Instâncias começaram a se comunicar com endereços de mineração de criptomoedas"],
+[0,"Amazon Detective","investigação visual da causa raiz de achados de segurança","Um alerta de credencial comprometida exige entender tudo o que ela acessou"],
+[0,"Resposta automatizada a incidentes","ações automáticas como isolar instância e revogar sessões ao detectar ameaça","Uma instância comprometida deve ser isolada da rede em minutos, sem esperar o plantão"],
+[0,"Forense na nuvem","coleta e preservação de evidências como snapshots e logs para investigação","Após um incidente, é preciso preservar provas sem destruir o ambiente afetado"],
+[1,"CloudTrail Lake","consulta e análise de eventos de auditoria com linguagem de busca própria","A segurança quer investigar meses de chamadas de API em busca de um padrão suspeito"],
+[1,"Security Hub","agregação de achados e verificação de padrões de conformidade entre contas","Achados de vários serviços e contas devem aparecer num painel único com pontuação"],
+[1,"AWS Config para conformidade","avaliação contínua de configurações contra regras de segurança","Qualquer disco sem criptografia ou bucket público deve gerar um achado imediato"],
+[1,"Centralização de logs de segurança","coleta de logs de todas as contas numa conta protegida e imutável","Um invasor não pode apagar os registros da própria invasão"],
+[1,"Alertas de uso do usuário root","notificação imediata quando a conta principal é utilizada","O usuário mais poderoso da conta só deve ser usado em emergências e todo uso deve alarmar"],
+[2,"AWS Network Firewall","inspeção de tráfego de rede com regras por domínio e prevenção de intrusão","O tráfego de saída das redes deve ser filtrado por domínios permitidos e inspecionado"],
+[2,"AWS WAF com regras gerenciadas","proteção de aplicações web contra ataques comuns e bots","Um site sofre tentativas de injeção e varreduras automatizadas todos os dias"],
+[2,"Shield Advanced","proteção ampliada contra DDoS com equipe de resposta e proteção de custos","Um serviço crítico não pode cair nem gerar fatura gigante durante um ataque volumétrico"],
+[2,"Segmentação de rede com VPCs e sub-redes","isolamento de cargas por sensibilidade e função na rede","Sistemas de pagamento devem ficar isolados dos ambientes de desenvolvimento"],
+[2,"Amazon Inspector","avaliação contínua de vulnerabilidades em instâncias, contêineres e funções","Imagens de contêiner com falhas críticas estão indo para produção sem varredura"],
+[2,"Endpoints de VPC para serviços","acesso privado a serviços da AWS sem exposição à internet","Dados não podem trafegar pela internet pública nem mesmo até os serviços do provedor"],
+[3,"IAM Identity Center com permission sets","acesso federado com conjuntos de permissões por função em várias contas","Funcionários acessam dezenas de contas com login único e permissões por cargo"],
+[3,"Políticas SCP restritivas","limites organizacionais que nem administradores locais conseguem ultrapassar","Nenhuma conta pode operar fora das regiões aprovadas pela empresa"],
+[3,"Acesso just-in-time","privilégio administrativo temporário, aprovado e com expiração automática","Administradores não devem manter poder total o tempo todo, só durante a tarefa"],
+[3,"IAM Access Analyzer","identificação de acessos externos e permissões excessivas não utilizadas","A segurança quer remover permissões que ninguém usa há meses"],
+[3,"MFA obrigatório por política","exigência de segundo fator para ações sensíveis no console e na API","Ações administrativas devem exigir prova adicional de identidade"],
+[4,"Amazon Macie","descoberta e classificação de dados pessoais armazenados em buckets","A empresa não sabe em quais buckets estão CPFs e dados de cartão de clientes"],
+[4,"KMS com políticas de chave","controle fino de quem pode usar cada chave de criptografia","Só a aplicação de pagamentos pode descriptografar os dados de cartão"],
+[4,"Criptografia em trânsito com TLS","proteção dos dados durante a transmissão entre cliente e serviço","Dados sensíveis trafegam entre o navegador e a API e não podem ser interceptados"],
+[4,"S3 Block Public Access","bloqueio organizacional contra exposição pública de buckets","Um erro de configuração não pode tornar dados internos públicos por acidente"],
+[4,"Secrets Manager","segredos com rotação automática e acesso auditado","Credenciais de banco devem ser trocadas sozinhas e todo acesso deve ficar registrado"],
+[5,"AWS Organizations e conta de segurança","estrutura de contas com governança e serviços de segurança centralizados","Segurança, logs e auditoria devem viver numa conta separada das cargas de trabalho"],
+[5,"Padrões de conformidade CIS e PCI DSS","verificações automáticas contra referenciais reconhecidos de segurança","Uma auditoria de pagamentos exige evidências contínuas de conformidade"],
+[5,"Gestão de vulnerabilidades e patches","processo contínuo de correção de falhas em sistemas e aplicações","Servidores com falhas críticas conhecidas ficam meses sem atualização"]
+];
+FACTS["ANS-C01"]=[
+[0,"Transit Gateway com tabelas de rota","hub de rede com segmentação de roteamento entre grupos de VPCs","Ambientes de produção e desenvolvimento compartilham o hub, mas não podem se falar"],
+[0,"Desenho de CIDR sem sobreposição","planejamento de faixas de IP que permite conectar redes sem conflito","Duas redes que precisam se conectar usam a mesma faixa de endereços e o roteamento quebra"],
+[0,"Arquitetura hub-and-spoke","rede central que concentra conectividade, inspeção e saída para a internet","Dezenas de redes devem compartilhar firewall e conexão com o data center por um ponto central"],
+[0,"Dual-stack IPv4 e IPv6","redes que operam com os dois protocolos ao mesmo tempo","Clientes novos acessam por IPv6, mas sistemas antigos ainda dependem de IPv4"],
+[0,"Direct Connect com LAG","agregação de vários circuitos dedicados para mais banda e resiliência","Um único circuito dedicado virou gargalo e ponto único de falha da conexão local"],
+[0,"VPN site-to-site redundante","túneis duplos com roteamento dinâmico para alta disponibilidade","A conexão com a filial cai quando um túnel de VPN apresenta problema"],
+[0,"Route 53 com políticas de latência e geolocalização","roteamento DNS conforme proximidade e localização do usuário","Usuários europeus devem cair na região europeia por desempenho e exigência legal"],
+[0,"Global Accelerator","IPs anycast globais que roteiam pela rede da AWS até o endpoint saudável","Uma aplicação global precisa de IPs fixos e entrada pela rede privada do provedor"],
+[1,"BGP em conexões híbridas","troca dinâmica de rotas entre a rede local e a nuvem","Rotas entre o data center e a nuvem devem se ajustar sozinhas quando um caminho cai"],
+[1,"VPC endpoints de interface (PrivateLink)","acesso privado a serviços e aplicações de terceiros dentro da rede","Uma aplicação deve consumir um serviço parceiro sem tráfego pela internet pública"],
+[1,"Gateway Load Balancer","distribuição de tráfego para appliances de segurança de terceiros em escala","Firewalls virtuais de um fornecedor devem inspecionar todo o tráfego de forma transparente"],
+[1,"Network Load Balancer","balanceamento de camada 4 com IPs estáticos e latência mínima","Uma aplicação TCP sensível a latência precisa de balanceamento sem terminar a conexão"],
+[1,"Application Load Balancer com regras por caminho","roteamento HTTP por caminho, host e cabeçalho para vários serviços","Um único domínio deve direcionar /api e /site para serviços diferentes"],
+[1,"NAT gateway por zona de disponibilidade","saída para a internet redundante para sub-redes privadas em cada zona","A queda de uma zona deixou servidores de outras zonas sem saída para a internet"],
+[1,"Route 53 Resolver híbrido","resolução de nomes entre nuvem e rede local nos dois sentidos","Servidores na nuvem precisam resolver nomes internos do data center e vice-versa"],
+[2,"VPC Flow Logs para diagnóstico","registro de tráfego aceito e rejeitado para investigar conectividade","Uma aplicação não conecta no banco e é preciso saber se o tráfego está sendo bloqueado"],
+[2,"Reachability Analyzer","análise de caminho de rede que aponta onde a conectividade está bloqueada","Duas instâncias deveriam se falar, mas algo no caminho impede a conexão"],
+[2,"Monitoramento de Direct Connect","métricas e alarmes sobre o estado e o uso dos circuitos dedicados","A equipe só descobre a queda do circuito quando os usuários reclamam"],
+[2,"Traffic Mirroring","cópia do tráfego de rede para ferramentas de inspeção e análise","Um sistema de detecção de intrusão precisa enxergar o tráfego real das instâncias"],
+[2,"Gestão de IPs com IPAM","planejamento e controle centralizado de faixas de endereços entre contas","Equipes criam redes com faixas conflitantes porque ninguém controla o endereçamento"],
+[2,"Testes de failover de rede","validação programada dos caminhos redundantes de conectividade","O caminho reserva nunca foi testado e pode falhar justamente no dia do incidente"],
+[3,"AWS Network Firewall","firewall gerenciado com inspeção profunda e regras por domínio","A saída para a internet deve ser permitida só para domínios aprovados e inspecionada"],
+[3,"Security groups referenciando outros grupos","regras que permitem tráfego apenas de recursos de um grupo específico","O banco só deve aceitar conexões dos servidores que pertencem ao grupo da aplicação"],
+[3,"NACLs como camada adicional","filtros stateless no nível da sub-rede para bloqueios amplos","Um endereço malicioso deve ser bloqueado em toda a sub-rede imediatamente"],
+[3,"Criptografia de tráfego entre VPCs","proteção do tráfego interno com TLS ou túneis criptografados","Dados sensíveis entre sistemas internos não podem trafegar em texto puro"],
+[3,"Inspeção centralizada de saída","ponto único de saída com firewall para todas as redes da organização","Cada equipe criou sua própria saída para a internet sem nenhuma inspeção comum"],
+[3,"Políticas de DNS firewall","filtragem de consultas DNS para domínios maliciosos ou não aprovados","Instâncias comprometidas tentam se comunicar com domínios de comando e controle"],
+[3,"Registro e auditoria de alterações de rede","trilha de quem alterou rotas, regras e conexões da rede","Uma rota foi alterada de madrugada e ninguém sabe por quem"]
+];
+FACTS["MLS-C01"]=[
+[0,"EMR com Spark para preparação","processamento distribuído de grandes volumes para treino de modelos","Terabytes de registros brutos precisam ser limpos e agregados antes do treinamento"],
+[0,"Glue ETL para datasets de ML","transformação gerenciada de dados para formatos prontos para modelagem","Dados de vários sistemas devem virar um conjunto único e consistente para o modelo"],
+[0,"Kinesis para dados de streaming","ingestão contínua de eventos para modelos que aprendem com dados recentes","Um modelo de recomendação deve considerar cliques que acabaram de acontecer"],
+[0,"Feature Store offline e online","features consistentes para treino em lote e inferência em tempo real","O modelo se comporta diferente em produção porque as features são calculadas de outro jeito"],
+[0,"Formato RecordIO e Parquet no treino","formatos otimizados para leitura eficiente durante o treinamento","O treino passa mais tempo lendo dados do que aprendendo com eles"],
+[0,"Rotulagem com Ground Truth","criação de conjuntos rotulados com controle de qualidade humano","Não há exemplos rotulados suficientes para treinar o classificador de imagens"],
+[1,"Análise exploratória com Athena e QuickSight","exploração e visualização de dados antes da modelagem","Antes de modelar, a equipe quer entender distribuições e padrões dos dados"],
+[1,"Detecção de outliers","identificação de valores extremos que podem distorcer o modelo","Alguns registros com valores absurdos estão puxando as previsões para longe da realidade"],
+[1,"Correlação e seleção de features","escolha das variáveis mais informativas e remoção de redundâncias","Cem colunas quase idênticas estão confundindo o modelo e aumentando o custo"],
+[1,"Tratamento de desbalanceamento","técnicas para classes raras em problemas de classificação","Fraudes são 0,5% dos casos e o modelo ignora completamente essa classe"],
+[1,"Análise de viés nos dados","verificação de representatividade e distorções entre grupos","O conjunto de treino representa mal uma parte importante dos clientes"],
+[1,"Redução de dimensionalidade com PCA","compressão de muitas features em componentes principais informativos","Milhares de variáveis tornam o treino lento e propenso a sobreajuste"],
+[1,"Validação da qualidade dos dados","regras de completude, consistência e faixa antes do treino","Dados quebrados da origem estão entrando no treino sem ninguém perceber"],
+[2,"XGBoost para dados tabulares","gradient boosting forte e rápido para classificação e regressão tabular","Um problema tabular de churn precisa de um modelo preciso sem rede neural complexa"],
+[2,"Redes neurais convolucionais","arquitetura especializada em padrões espaciais de imagens","Um sistema deve reconhecer defeitos em fotos de produtos numa linha de produção"],
+[2,"Modelos de sequência e transformers","arquiteturas que capturam contexto em texto e séries temporais","Um assistente precisa entender o contexto de frases longas para responder bem"],
+[2,"K-Means para segmentação","agrupamento de itens semelhantes sem rótulos prévios","Clientes devem ser agrupados por comportamento para campanhas direcionadas"],
+[2,"DeepAR para séries temporais","previsão probabilística de demanda com sazonalidade","A empresa quer prever vendas por produto considerando padrões semanais e anuais"],
+[2,"Validação cruzada e holdout","estimativa confiável de generalização fora da amostra de treino","A equipe precisa saber se o modelo funciona com dados que nunca viu"],
+[2,"Ajuste de hiperparâmetros bayesiano","busca inteligente das melhores configurações do modelo","Testar todas as combinações de parâmetros levaria tempo demais"],
+[2,"Ensembles e stacking","combinação de vários modelos para previsões mais robustas","Modelos individuais erram de formas diferentes e a combinação acerta mais"],
+[2,"Explicabilidade com SHAP","atribuição da contribuição de cada feature para a previsão","Gestores querem saber quais fatores mais pesaram em cada decisão do modelo"],
+[2,"Métricas além da acurácia","precisão, recall, F1 e AUC conforme o custo de cada tipo de erro","Errar um caso positivo custa muito mais do que um alarme falso neste problema"],
+[3,"Endpoints com variantes e A/B","comparação de versões do modelo com tráfego real dividido","Uma nova versão deve provar que é melhor antes de atender todos os usuários"],
+[3,"Inferência em lote com Batch Transform","pontuação de grandes volumes de forma offline e econômica","Toda noite, a base inteira de clientes deve receber uma nova pontuação de risco"],
+[3,"Otimização com SageMaker Neo","compilação do modelo para o hardware alvo, reduzindo latência e custo","Um modelo grande precisa rodar rápido num dispositivo de borda com pouca memória"],
+[3,"Monitoramento de drift em produção","detecção de mudanças nos dados que degradam o modelo","As previsões pioraram porque o perfil dos dados mudou ao longo dos meses"],
+[3,"Pipeline de retreino automatizado","fluxo recorrente de preparação, treino, validação e promoção do modelo","O modelo precisa ser atualizado toda semana sem processo manual propenso a erro"]
+];
+</script>
+<script>
 var CERTS=[
  {code:"CLF-C02",level:"Foundational",name:"AWS Certified Cloud Practitioner",q:65,min:90,pass:700,desc:"Conceitos de nuvem, segurança, tecnologia e cobrança — a porta de entrada."},
  {code:"AIF-C01",level:"Foundational",name:"AWS Certified AI Practitioner",q:65,min:90,pass:700,desc:"Fundamentos de IA/ML, IA generativa, Bedrock e IA responsável."},
@@ -748,6 +1121,37 @@ var CERTS=[
  {code:"ANS-C01",level:"Specialty",name:"AWS Certified Advanced Networking – Specialty",q:65,min:170,pass:750,desc:"Redes híbridas, roteamento, DNS e segurança de rede avançada."},
  {code:"MLS-C01",level:"Specialty",name:"AWS Certified Machine Learning – Specialty",q:65,min:180,pass:750,desc:"Engenharia de dados, modelagem e implantação de ML em profundidade."}
 ];
+/* Domínios oficiais de cada exame e seus pesos aproximados no edital (%).
+   O sorteio da prova completa respeita essa distribuição. */
+var DOMAINS={
+ "CLF-C02":[["Conceitos de nuvem",24],["Segurança e conformidade",30],["Tecnologia e serviços",34],["Cobrança, preços e suporte",12]],
+ "AIF-C01":[["Fundamentos de IA e ML",20],["Fundamentos de IA generativa",24],["Aplicações de modelos fundacionais",28],["IA responsável",14],["Segurança, conformidade e governança de IA",14]],
+ "SAA-C03":[["Arquiteturas seguras",30],["Arquiteturas resilientes",26],["Arquiteturas de alta performance",24],["Arquiteturas otimizadas em custo",20]],
+ "DVA-C03":[["Desenvolvimento com serviços AWS",32],["Segurança",26],["Implantação",24],["Solução de problemas e otimização",18]],
+ "SOA-C03":[["Monitoramento, registro e remediação",22],["Confiabilidade e continuidade",22],["Implantação, provisionamento e automação",22],["Segurança e conformidade",16],["Rede e entrega de conteúdo",18]],
+ "DEA-C01":[["Ingestão e transformação de dados",34],["Armazenamento e gerenciamento de dados",26],["Operação e suporte de pipelines",22],["Segurança e governança de dados",18]],
+ "MLA-C01":[["Preparação de dados para ML",28],["Desenvolvimento de modelos de ML",26],["Implantação e orquestração de ML",22],["Monitoramento, manutenção e segurança de ML",24]],
+ "SAP-C03":[["Complexidade organizacional",26],["Projetar novas soluções",29],["Melhoria contínua de soluções existentes",25],["Acelerar migração e modernização",20]],
+ "DOP-C02":[["Automação de SDLC",22],["Gerenciamento de configuração e IaC",17],["Soluções resilientes na nuvem",15],["Monitoramento e registro",15],["Resposta a incidentes e eventos",14],["Segurança e conformidade",17]],
+ "SCS-C02":[["Detecção de ameaças e resposta a incidentes",14],["Registro e monitoramento de segurança",18],["Segurança de infraestrutura",20],["Gerenciamento de identidade e acesso",16],["Proteção de dados",18],["Gerenciamento e governança de segurança",14]],
+ "ANS-C01":[["Design de rede",30],["Implementação de rede",26],["Gerenciamento e operação de rede",20],["Segurança, conformidade e governança de rede",24]],
+ "MLS-C01":[["Engenharia de dados",20],["Análise exploratória de dados",24],["Modelagem",36],["Implementação e operações de ML",20]]
+};
+/* Domínio das questões curadas originais -> índice do domínio oficial. */
+var DOMAIN_MAP={
+ "CLF-C02":{"Conceitos de nuvem":0,"Segurança":1,"Tecnologia":2,"Cobrança e suporte":3},
+ "AIF-C01":{"Fundamentos de IA/ML":0,"IA generativa":1,"Aplicações de IA":2,"IA responsável":3,"Segurança e governança":4},
+ "SAA-C03":{"Arquiteturas seguras":0,"Arquiteturas resilientes":1,"Alta performance":2,"Custo otimizado":3},
+ "DVA-C03":{"Desenvolvimento":0,"Segurança":1,"Implantação":2,"Solução de problemas":3},
+ "SOA-C03":{"Monitoramento":0,"Confiabilidade":1,"Operações":2,"Segurança":3,"Rede":4,"Custo":2},
+ "DEA-C01":{"Ingestão":0,"Transformação":0,"Armazenamento":1,"Orquestração":2,"Qualidade":2,"Segurança e governança":3},
+ "MLA-C01":{"Preparação de dados":0,"Modelagem":1,"Implantação":2,"MLOps":3,"Segurança":3},
+ "SAP-C03":{"Complexidade organizacional":0,"Migração":3,"Resiliência":1,"Custo":2,"Rede":1,"Segurança":0},
+ "DOP-C02":{"CI/CD":0,"Automação":1,"Resiliência":2,"Monitoramento":3,"Segurança":5},
+ "SCS-C02":{"Detecção":0,"Proteção de dados":4,"Infraestrutura":2,"Identidade":3},
+ "ANS-C01":{"Rede híbrida":1,"Roteamento":0,"DNS":1,"Segurança de rede":3,"Balanceamento":1},
+ "MLS-C01":{"Engenharia de dados":0,"Modelagem":2,"Implantação":3}
+};
 var LEVELS=["Todas","Foundational","Associate","Professional","Specialty"];
 var state={view:"home",level:"Todas",cert:null,mode:"prova",count:10,
   questions:[],answers:[],flags:[],checked:[],idx:0,remain:0,totalTime:0,
@@ -765,16 +1169,89 @@ function fmt(sec){sec=Math.max(0,sec);var h=Math.floor(sec/3600),
 function certByCode(code){return CERTS.filter(function(c){return c.code===code;})[0];}
 function scrollTop(){window.scrollTo(0,0);}
 
+/* Tamanho do banco de uma certificação: questões curadas + 4 formatos por fato-base. */
+function poolSize(code){return BANK[code].length+(FACTS[code]?FACTS[code].length*4:0);}
+
+/* Monta o banco completo da certificação já normalizado:
+   {domain, text, options, correct[], multi, expl} — correta na posição 0
+   nas geradas; a ordem das alternativas é embaralhada ao iniciar a prova. */
+function buildPool(c){
+  var domains=DOMAINS[c.code],map=DOMAIN_MAP[c.code]||{};
+  var pool=BANK[c.code].map(function(q){
+    var correct=Array.isArray(q[3])?q[3]:[q[3]];
+    var di=(q[0] in map)?map[q[0]]:0;
+    return {domain:domains[di][0],domainIdx:di,text:q[1],options:q[2].slice(),
+      correct:correct.slice(),multi:correct.length>1,expl:q[4]};
+  });
+  var facts=FACTS[c.code]||[];
+  facts.forEach(function(f,i){
+    var di=f[0],term=f[1],def=f[2],scenario=f[3];
+    var same=facts.filter(function(g,j){return j!==i&&g[0]===di;});
+    var other=facts.filter(function(g,j){return j!==i&&g[0]!==di;});
+    var distractors=shuffle(same).concat(shuffle(other)).slice(0,3);
+    var dTerms=distractors.map(function(g){return g[1];});
+    var dDefs=distractors.map(function(g){return cap(g[2]);});
+    var dScen=distractors.map(function(g){return g[3];});
+    var expl=term+": "+def+".";
+    var stems=[
+      "Qual serviço ou conceito da AWS corresponde a esta descrição: “"+def+"”?",
+      "Uma equipe procura exatamente isto: "+def+". Qual opção atende diretamente a essa necessidade?",
+      "No exame, a descrição “"+def+"” refere-se a qual serviço ou conceito?"
+    ];
+    pool.push({domain:domains[di][0],domainIdx:di,text:stems[i%stems.length],
+      options:[term].concat(dTerms),correct:[0],multi:false,expl:expl});
+    pool.push({domain:domains[di][0],domainIdx:di,
+      text:scenario+". Qual serviço ou conceito da AWS é o mais adequado para essa situação?",
+      options:[term].concat(shuffle(dTerms)),correct:[0],multi:false,expl:expl});
+    pool.push({domain:domains[di][0],domainIdx:di,
+      text:"Qual afirmação descreve corretamente "+term+"?",
+      options:[cap(def)].concat(dDefs),correct:[0],multi:false,expl:expl});
+    pool.push({domain:domains[di][0],domainIdx:di,
+      text:"Em qual situação "+term+" é a escolha mais adequada?",
+      options:[scenario].concat(dScen),correct:[0],multi:false,expl:expl});
+  });
+  return pool;
+}
+function cap(s){return s.charAt(0).toUpperCase()+s.slice(1);}
+
+/* Questão de múltiplas respostas gerada na hora: dois requisitos, duas respostas. */
+function buildMulti(c,domainIdx){
+  var domains=DOMAINS[c.code],facts=FACTS[c.code]||[];
+  var inDomain=shuffle(facts.filter(function(f){return f[0]===domainIdx;}));
+  if(inDomain.length<2)return null;
+  var a=inDomain[0],b=inDomain[1];
+  var rest=shuffle(facts.filter(function(f){return f!==a&&f!==b;}));
+  var options=[a[1],b[1]].concat(rest.slice(0,3).map(function(f){return f[1];}));
+  return {domain:domains[domainIdx][0],domainIdx:domainIdx,
+    text:"Uma solução precisa atender a dois requisitos: (1) "+a[2]+"; (2) "+b[2]+
+      ". Quais DOIS serviços ou conceitos atendem, respectivamente, a esses requisitos?",
+    options:options,correct:[0,1],multi:true,
+    expl:a[1]+": "+a[2]+". "+b[1]+": "+b[2]+"."};
+}
+
+/* Distribui N questões entre os domínios conforme os pesos do edital
+   (método dos maiores restos, para a soma fechar exatamente em N). */
+function allocate(domains,n){
+  var raw=domains.map(function(d){return d[1]/100*n;});
+  var base=raw.map(function(v){return Math.floor(v);});
+  var rest=n-base.reduce(function(s,v){return s+v;},0);
+  var order=raw.map(function(v,i){return {i:i,frac:v-Math.floor(v)};})
+    .sort(function(x,y){return y.frac-x.frac;});
+  for(var k=0;k<rest;k++)base[order[k%order.length].i]++;
+  return base;
+}
+
 /* ---------------- tela inicial ---------------- */
 function viewHome(){
   stopTimer();setClock(false);
   var counts={};CERTS.forEach(function(c){counts[c.level]=(counts[c.level]||0)+1;});
   var list=CERTS.filter(function(c){return state.level==="Todas"||c.level===state.level;});
-  var totalQ=Object.keys(BANK).reduce(function(n,k){return n+BANK[k].length;},0);
+  var totalQ=CERTS.reduce(function(n,c){return n+poolSize(c.code);},0);
   var html="<h1>Escolha a certificação</h1>"+
-   "<p class='lede'>Mesma interface da prova real: cronômetro, marcação para revisão, "+
-   "navegador de questões e tela de revisão antes de encerrar. São "+totalQ+
-   " questões originais de estudo, com gabarito comentado ao final.</p>"+
+   "<p class='lede'>Mesma interface e mesmo formato da prova real: quantidade oficial de questões, "+
+   "tempo oficial, distribuição por domínio do edital, cronômetro, marcação para revisão e "+
+   "tela de revisão antes de encerrar. Banco expandido com "+totalQ+
+   " questões originais de estudo — cada tentativa sorteia uma prova nova, sem repetir questões.</p>"+
    "<div class='levels' role='group' aria-label='Filtrar por nível'>"+
    LEVELS.map(function(l){
      var n=l==="Todas"?CERTS.length:counts[l];
@@ -792,7 +1269,7 @@ function viewHome(){
        "<div class='meta'><div><b>"+c.q+"</b><span>questões (prova real)</span></div>"+
        "<div><b>"+c.min+" min</b><span>duração</span></div>"+
        "<div><b>"+c.pass+"</b><span>nota de aprovação</span></div>"+
-       "<div><b>"+BANK[c.code].length+"</b><span>no banco de treino</span></div></div>"+
+       "<div><b>"+poolSize(c.code)+"</b><span>questões no banco</span></div></div>"+
        "<button class='btn btn-primary btn-block' data-start='"+c.code+"'>Iniciar simulado</button></article>";
    }).join("")+"</div>";
   app.innerHTML=html;
@@ -800,16 +1277,17 @@ function viewHome(){
     b.onclick=function(){state.level=b.dataset.level;viewHome();};});
   app.querySelectorAll("[data-start]").forEach(function(b){
     b.onclick=function(){state.cert=certByCode(b.dataset.start);
-      state.count=Math.min(10,BANK[state.cert.code].length);viewSetup();};});
+      state.count=state.cert.q;viewSetup();};});
 }
 
 /* ---------------- instruções / configuração ---------------- */
 function paceMinutes(c,n){return Math.max(1,Math.round(c.min*n/c.q));}
 function viewSetup(){
   stopTimer();setClock(false);scrollTop();
-  var c=state.cert,bank=BANK[c.code].length;
-  var counts=[5,10,bank].filter(function(v,i,a){return v<=bank&&a.indexOf(v)===i;});
-  if(counts.indexOf(state.count)<0)state.count=counts[counts.length-1];
+  var c=state.cert,bank=poolSize(c.code);
+  var counts=[c.q,25,10].filter(function(v,i,a){return a.indexOf(v)===i;});
+  if(counts.indexOf(state.count)<0)state.count=c.q;
+  var domains=DOMAINS[c.code],alloc=allocate(domains,c.q);
   app.innerHTML="<div class='setup'><button class='linkbtn' id='back'>← Todas as certificações</button>"+
    "<section class='panel'><div class='exam-head'>"+
    "<span class='badge b-"+c.level+"'>"+c.level.toUpperCase()+"</span> "+
@@ -820,20 +1298,29 @@ function viewSetup(){
    "<div class='fact'><b>"+c.pass+" / 1000</b><span>nota mínima de aprovação</span></div>"+
    "<div class='fact'><b>"+bank+" questões</b><span>no banco deste simulador</span></div></div>"+
    "<h2>Instruções</h2><ul class='rules'>"+
-   "<li>Questões de múltipla escolha (uma resposta) e de múltiplas respostas (selecione DUAS).</li>"+
+   "<li>A <b>prova completa</b> tem a quantidade e o tempo oficiais ("+c.q+" questões em "+c.min+" minutos), "+
+   "sorteadas do banco de "+bank+" questões sem repetição — cada tentativa é uma prova nova.</li>"+
+   "<li>A distribuição segue os domínios e pesos do edital (abaixo), como no exame real.</li>"+
+   "<li>Questões de múltipla escolha (uma resposta) e de múltiplas respostas (selecione DUAS), com alternativas embaralhadas.</li>"+
    "<li>Use <b>Marcar para revisão</b> (⚑) para voltar a uma questão depois, como na prova real.</li>"+
    "<li>Você pode navegar livremente e revisar tudo antes de encerrar. Sem penalidade por chute: responda todas.</li>"+
-   "<li>O tempo é proporcional ao ritmo oficial ("+Math.round(c.min/c.q*60)+"s por questão). Ao zerar, a prova encerra sozinha.</li></ul>"+
+   "<li>Ao zerar o cronômetro, a prova encerra sozinha e mostra o resultado.</li></ul>"+
+   "<p class='field-label'>Domínios do exame (prova completa)</p>"+
+   domains.map(function(d,i){
+     return "<div class='bar-row'><span>"+esc(d[0])+"</span>"+
+       "<span class='track'><i style='width:"+Math.min(100,Math.round(d[1]*2.6))+"%'></i></span>"+
+       "<span>"+d[1]+"% · "+alloc[i]+" quest.</span></div>";}).join("")+
    "<p class='field-label'>Modo</p><div class='choice-row'>"+
    "<button class='choice' data-mode='prova' aria-pressed='"+(state.mode==="prova")+"'>"+
    "<b>Prova cronometrada</b><span>Sem gabarito durante a prova. Resultado e comentários só no final — igual ao dia do exame.</span></button>"+
    "<button class='choice' data-mode='estudo' aria-pressed='"+(state.mode==="estudo")+"'>"+
    "<b>Estudo com feedback</b><span>Confira cada resposta na hora, com a explicação. Ideal para aprender o conteúdo.</span></button></div>"+
-   "<p class='field-label'>Quantidade de questões</p><div class='seg'>"+
+   "<p class='field-label'>Formato</p><div class='seg'>"+
    counts.map(function(n){return "<button data-count='"+n+"' aria-pressed='"+(state.count===n)+"'>"+
-     n+(n===bank?" (banco completo)":"")+" · "+paceMinutes(c,n)+" min</button>";}).join("")+"</div>"+
+     (n===c.q?"Prova completa (oficial)":(n===25?"Treino":"Rápido"))+" · "+n+" questões · "+
+     paceMinutes(c,n)+" min</button>";}).join("")+"</div>"+
    "<button class='btn btn-primary btn-block' id='begin' style='font-size:16px;padding:14px'>Começar agora</button>"+
-   "<p class='note' style='margin-top:12px'>As questões e alternativas são embaralhadas a cada tentativa. "+
+   "<p class='note' style='margin-top:12px'>Questões sorteadas sem repetição e alternativas embaralhadas a cada tentativa — refazer gera uma prova diferente. "+
    "Atalhos durante a prova: <kbd>1</kbd>–<kbd>5</kbd> escolher, <kbd>←</kbd>/<kbd>→</kbd> navegar, <kbd>F</kbd> marcar para revisão.</p>"+
    "</section></div>";
   document.getElementById("back").onclick=viewHome;
@@ -846,21 +1333,56 @@ function viewSetup(){
 
 /* ---------------- prova ---------------- */
 function startExam(){
-  var c=state.cert;
-  var picked=shuffle(BANK[c.code]).slice(0,state.count);
-  state.questions=picked.map(function(q){
-    var correct=Array.isArray(q[3])?q[3]:[q[3]];
-    var order=shuffle(q[2].map(function(_,i){return i;}));
-    return {domain:q[0],text:q[1],
-      options:order.map(function(i){return q[2][i];}),
-      correct:correct.map(function(i){return order.indexOf(i);}).sort(),
-      multi:correct.length>1,expl:q[4]};
+  var c=state.cert,domains=DOMAINS[c.code];
+  var n=Math.min(state.count,poolSize(c.code));
+  var targets=allocate(domains,n);
+  var pool=buildPool(c);
+  var byDomain=domains.map(function(_,di){
+    return shuffle(pool.filter(function(q){return q.domainIdx===di;}));});
+  var picked=[];
+
+  /* ~15% de questões de múltiplas respostas, como no exame real. */
+  var multiTarget=n>=10?Math.max(2,Math.round(n*0.15)):1;
+  var guard=0,seenMulti={};
+  while(multiTarget>0&&guard++<200){
+    var candidates=targets.map(function(t,di){return {di:di,t:t};})
+      .filter(function(x){return x.t>0;});
+    if(!candidates.length)break;
+    var total=candidates.reduce(function(s,x){return s+x.t;},0);
+    var r=Math.random()*total,chosen=candidates[0].di;
+    for(var k=0;k<candidates.length;k++){r-=candidates[k].t;
+      if(r<=0){chosen=candidates[k].di;break;}}
+    var mq=buildMulti(c,chosen);
+    if(!mq){targets[chosen]=0;continue;}
+    var pairKey=[mq.options[0],mq.options[1]].sort().join("|");
+    if(seenMulti[pairKey])continue;
+    seenMulti[pairKey]=true;
+    picked.push(mq);targets[chosen]--;multiTarget--;
+  }
+
+  /* Preenche cada domínio até a cota do edital, sem repetir questões. */
+  var leftover=[];
+  domains.forEach(function(_,di){
+    var take=Math.min(targets[di],byDomain[di].length);
+    picked=picked.concat(byDomain[di].slice(0,take));
+    leftover=leftover.concat(byDomain[di].slice(take));
+  });
+  if(picked.length<n){
+    picked=picked.concat(shuffle(leftover).slice(0,n-picked.length));
+  }
+
+  state.questions=shuffle(picked).map(function(q){
+    var order=shuffle(q.options.map(function(_,i){return i;}));
+    return {domain:q.domain,text:q.text,
+      options:order.map(function(i){return q.options[i];}),
+      correct:q.correct.map(function(i){return order.indexOf(i);}).sort(),
+      multi:q.multi,expl:q.expl};
   });
   state.answers=state.questions.map(function(){return [];});
   state.flags=state.questions.map(function(){return false;});
   state.checked=state.questions.map(function(){return false;});
   state.idx=0;
-  state.totalTime=paceMinutes(c,state.count)*60;
+  state.totalTime=paceMinutes(c,state.questions.length)*60;
   state.remain=state.totalTime;
   state.startedAt=Date.now();
   setClock(true);startTimer();viewQuestion();scrollTop();
@@ -1045,10 +1567,12 @@ function finishExam(timeUp){
     domains[q.domain].n++;
     if(sameSet(state.answers[i],q.correct))domains[q.domain].ok++;
   });
-  var domainRows=Object.keys(domains).sort().map(function(d){
+  var weights={};DOMAINS[c.code].forEach(function(d){weights[d[0]]=d[1];});
+  var domainRows=DOMAINS[c.code].map(function(dd){return dd[0];})
+    .filter(function(d){return domains[d];}).map(function(d){
     var v=domains[d],pct=Math.round(v.ok/v.n*100);
     var cls=pct<50?"weak":(pct<75?"mid":"");
-    return "<div class='bar-row'><span>"+esc(d)+"</span>"+
+    return "<div class='bar-row'><span>"+esc(d)+" <span class='note'>("+weights[d]+"% do exame)</span></span>"+
       "<span class='track'><i class='"+cls+"' style='width:"+pct+"%'></i></span>"+
       "<span>"+v.ok+"/"+v.n+" · "+pct+"%</span></div>";
   }).join("");
@@ -1066,7 +1590,7 @@ function finishExam(timeUp){
    "<div class='exam-nav'><button class='btn' id='homeBtn'>Outras certificações</button>"+
    "<button class='btn' id='wrongBtn' aria-pressed='false'>Ver só as que errei</button>"+
    "<div class='spacer'></div>"+
-   "<button class='btn btn-primary' id='retryBtn'>Refazer este simulado</button></div>"+
+   "<button class='btn btn-primary' id='retryBtn'>Nova tentativa (novo sorteio)</button></div>"+
    "<h2 style='margin-top:26px'>Gabarito comentado</h2><div id='reviewList'></div>"+
    "</section></div>";
 
