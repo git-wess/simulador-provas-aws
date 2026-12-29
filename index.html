@@ -1,0 +1,1120 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>Simulador de Provas AWS</title>
+<style>
+  *{box-sizing:border-box}
+  :root{
+    --navy:#232f3e; --navy2:#131a22; --orange:#ff9900; --orange-d:#e47911;
+    --blue:#0073bb; --blue-d:#005a94; --ink:#16191f; --muted:#5f6b7a;
+    --line:#d5dbdb; --bg:#eaeded; --panel:#fff; --soft:#f2f3f3;
+    --green:#037f0c; --green-bg:#e6f4ea; --red:#d13212; --red-bg:#fdecea;
+    --amber:#b7791f; --amber-bg:#fff8e1;
+  }
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font:15px/1.55 "Segoe UI","Helvetica Neue",Arial,sans-serif;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+  button{font:inherit;cursor:pointer;min-height:2.25rem}
+  button:focus-visible,a:focus-visible{outline:3px solid #f90;outline-offset:2px}
+
+  /* ---------- barra superior (centro de exames) ---------- */
+  .topbar{background:var(--navy);color:#fff;position:sticky;top:0;z-index:40;
+    box-shadow:0 2px 6px rgba(0,0,0,.25)}
+  .topbar-in{max-width:1180px;margin:0 auto;padding:10px 18px;display:flex;
+    align-items:center;gap:14px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.2px}
+  .brand .cloud{width:34px;height:34px;border-radius:6px;background:var(--navy2);
+    display:grid;place-items:center;color:var(--orange);font-size:19px}
+  .brand small{display:block;font-weight:400;color:#c8d0d8;font-size:12px;letter-spacing:0}
+  .topbar .spacer{flex:1}
+  .exam-clock{display:none;align-items:center;gap:16px;font-size:14px}
+  .exam-clock.on{display:flex}
+  .timer{font-variant-numeric:tabular-nums;font-weight:700;font-size:17px;
+    background:var(--navy2);border:1px solid #3a4756;border-radius:6px;padding:4px 12px}
+  .timer.low{color:#ffb3a3;border-color:var(--red)}
+  .qcount{color:#c8d0d8;font-variant-numeric:tabular-nums}
+  .smile{height:4px;background:linear-gradient(90deg,var(--orange),#ffb84d)}
+
+  .wrap{max-width:1180px;margin:0 auto;padding:22px 18px 60px}
+  h1{font-size:26px;margin:4px 0 6px;font-weight:700}
+  h2{font-size:19px;margin:0 0 10px}
+  .lede{color:var(--muted);max-width:760px;margin:0 0 18px}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;
+    box-shadow:0 1px 3px rgba(15,17,17,.12);padding:22px}
+
+  /* ---------- filtros por nível ---------- */
+  .levels{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}
+  .levels button{border:1px solid #aab7b8;background:#fff;border-radius:999px;
+    padding:8px 18px;font-weight:600;color:var(--ink)}
+  .levels button[aria-pressed="true"]{background:var(--navy);color:#fff;border-color:var(--navy)}
+  .levels button .n{color:var(--orange-d);font-weight:700;margin-left:6px}
+  .levels button[aria-pressed="true"] .n{color:var(--orange)}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:16px}
+  @media(max-width:560px){.grid{grid-template-columns:1fr}}
+  .card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:18px;
+    display:flex;flex-direction:column;gap:8px;box-shadow:0 1px 3px rgba(15,17,17,.1)}
+  .card-top{display:flex;align-items:center;gap:10px}
+  .badge{font-size:12px;font-weight:700;letter-spacing:.6px;padding:3px 9px;border-radius:4px;color:#fff}
+  .b-Foundational{background:#2e7d6b}.b-Associate{background:var(--blue)}
+  .b-Professional{background:#6b3fa0}.b-Specialty{background:#8a5a00}
+  .code{font-weight:700;color:var(--muted);font-size:13px;letter-spacing:.4px}
+  .card h3{margin:0;font-size:17px;line-height:1.35}
+  .card .desc{color:var(--muted);font-size:14px;margin:0;flex:1}
+  .meta{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--ink);
+    border-top:1px solid var(--soft);padding-top:10px;font-variant-numeric:tabular-nums}
+  .meta b{display:block;font-size:15px}
+  .meta span{color:var(--muted)}
+  .last{font-size:13px;border-radius:6px;padding:6px 10px}
+  .last.pass{background:var(--green-bg);color:var(--green)}
+  .last.fail{background:var(--red-bg);color:var(--red)}
+
+  .btn{border:1px solid #aab7b8;background:linear-gradient(#f7f8fa,#e7e9ec);
+    border-radius:6px;padding:9px 20px;font-weight:600;color:var(--ink)}
+  .btn:hover{background:linear-gradient(#fff,#eef0f2)}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .btn-primary{background:linear-gradient(#f7dfa5,#f0c14b);border-color:#a88734;color:#111}
+  .btn-primary:hover{background:linear-gradient(#f9e7bb,#f3cb63)}
+  .btn-blue{background:var(--blue);border-color:var(--blue-d);color:#fff}
+  .btn-blue:hover{background:var(--blue-d)}
+  .btn-danger{background:#fff;border-color:var(--red);color:var(--red)}
+  .btn-block{width:100%;padding:12px}
+  .linkbtn{background:none;border:0;color:var(--blue);padding:6px 4px;font-weight:600}
+  .linkbtn:hover{text-decoration:underline}
+
+  /* ---------- instruções / configuração ---------- */
+  .setup{max-width:860px;margin:0 auto}
+  .exam-head{border-bottom:3px solid var(--orange);padding-bottom:14px;margin-bottom:16px}
+  .exam-head h1{font-size:23px}
+  .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:16px 0}
+  .fact{background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:12px}
+  .fact b{font-size:20px;display:block}
+  .fact span{color:var(--muted);font-size:13px}
+  .rules{margin:0;padding-left:20px;color:#333}
+  .rules li{margin:6px 0}
+  .choice-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:10px 0 18px}
+  @media(max-width:560px){.choice-row{grid-template-columns:1fr}}
+  .choice{text-align:left;background:#fff;border:2px solid var(--line);border-radius:8px;padding:14px 16px}
+  .choice[aria-pressed="true"]{border-color:var(--orange-d);background:#fff8ec;
+    box-shadow:0 0 0 1px var(--orange-d) inset}
+  .choice b{display:block;font-size:16px;margin-bottom:4px}
+  .choice span{color:var(--muted);font-size:14px}
+  .seg{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 18px}
+  .seg button{border:1px solid #aab7b8;background:#fff;border-radius:6px;padding:9px 18px;font-weight:600}
+  .seg button[aria-pressed="true"]{background:var(--navy);color:#fff;border-color:var(--navy)}
+  .field-label{font-weight:700;margin:18px 0 2px}
+  .note{color:var(--muted);font-size:13.5px}
+
+  /* ---------- tela da prova ---------- */
+  .exam{max-width:920px;margin:0 auto}
+  .exam-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+    border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:6px}
+  .exam-bar .where{font-weight:700;font-size:16px}
+  .exam-bar .spacer{flex:1}
+  .flag-btn{border:1px solid #aab7b8;background:#fff;border-radius:6px;padding:7px 14px;font-weight:600}
+  .flag-btn[aria-pressed="true"]{background:var(--amber-bg);border-color:var(--amber);color:#7a5200}
+  .progress{height:6px;background:var(--soft);border-radius:3px;overflow:hidden;margin:10px 0 20px}
+  .progress i{display:block;height:100%;background:var(--orange);transition:width .25s}
+  .domain{color:var(--muted);font-size:13px;font-weight:600;letter-spacing:.4px;text-transform:uppercase}
+  .qtext{font-size:17.5px;line-height:1.6;margin:8px 0 6px;white-space:pre-wrap}
+  .pick{color:var(--muted);font-style:italic;margin:0 0 14px}
+  .opts{display:flex;flex-direction:column;gap:10px}
+  .opt{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;
+    background:#fff;border:1.5px solid #aab7b8;border-radius:6px;padding:13px 15px;font-size:15.5px}
+  .opt:hover{border-color:var(--blue);background:#f4f9fc}
+  .opt .letter{flex:0 0 28px;width:28px;height:28px;border-radius:50%;border:1.5px solid #879596;
+    display:grid;place-items:center;font-weight:700;font-size:14px;background:#fff}
+  .opt.multi .letter{border-radius:6px}
+  .opt[aria-pressed="true"]{border-color:var(--blue);background:#eaf4fb;box-shadow:0 0 0 1px var(--blue) inset}
+  .opt[aria-pressed="true"] .letter{background:var(--blue);color:#fff;border-color:var(--blue)}
+  .opt.correct{border-color:var(--green);background:var(--green-bg)}
+  .opt.correct .letter{background:var(--green);color:#fff;border-color:var(--green)}
+  .opt.wrong{border-color:var(--red);background:var(--red-bg)}
+  .opt.wrong .letter{background:var(--red);color:#fff;border-color:var(--red)}
+  .opt:disabled{cursor:default;opacity:1}
+  .feedback{border-radius:6px;padding:14px 16px;margin-top:16px;font-size:15px}
+  .feedback.ok{background:var(--green-bg);border:1px solid var(--green)}
+  .feedback.no{background:var(--red-bg);border:1px solid var(--red)}
+  .feedback b{display:block;margin-bottom:4px}
+  .exam-nav{display:flex;gap:10px;align-items:center;flex-wrap:wrap;
+    border-top:1px solid var(--line);margin-top:24px;padding-top:16px}
+  .exam-nav .spacer{flex:1}
+  .kbd-hint{color:var(--muted);font-size:12.5px;margin-top:14px}
+  kbd{background:var(--soft);border:1px solid var(--line);border-bottom-width:2px;
+    border-radius:4px;padding:0 6px;font-family:inherit;font-size:12px}
+
+  /* navegador de questões */
+  .drawer{position:fixed;inset:0;background:rgba(19,26,34,.55);z-index:60;display:none}
+  .drawer.on{display:block}
+  .drawer-panel{position:absolute;right:0;top:0;bottom:0;width:min(380px,92vw);
+    background:#fff;padding:20px;overflow:auto;
+    padding-bottom:calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .nav-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:14px 0}
+  .nav-grid button{height:44px;border:1.5px solid #aab7b8;background:#fff;border-radius:6px;
+    font-weight:700;position:relative;font-variant-numeric:tabular-nums}
+  .nav-grid button.answered{background:#eaf4fb;border-color:var(--blue);color:var(--blue-d)}
+  .nav-grid button.current{box-shadow:0 0 0 2px var(--orange) inset;border-color:var(--orange-d)}
+  .nav-grid button .flagdot{position:absolute;top:2px;right:4px;color:var(--amber);font-size:11px}
+  .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+  .legend i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:5px}
+
+  /* ---------- revisão ---------- */
+  .rev-list{display:flex;flex-direction:column}
+  .rev-item{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:#fff;
+    border:0;border-bottom:1px solid var(--soft);padding:12px 8px}
+  .rev-item:hover{background:#f4f9fc}
+  .rev-num{flex:0 0 40px;height:40px;border-radius:6px;display:grid;place-items:center;
+    font-weight:700;border:1.5px solid #aab7b8}
+  .rev-num.answered{background:#eaf4fb;border-color:var(--blue);color:var(--blue-d)}
+  .rev-item .grow{flex:1;min-width:0;overflow:hidden}
+  .rev-item .snippet{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#333}
+  .status{font-size:12.5px;font-weight:700;white-space:nowrap}
+  .status.ok{color:var(--blue-d)} .status.miss{color:var(--red)} .status.flag{color:var(--amber)}
+
+  /* ---------- resultado ---------- */
+  .score-hero{display:flex;gap:22px;align-items:center;flex-wrap:wrap;
+    border-bottom:3px solid var(--orange);padding-bottom:18px;margin-bottom:18px}
+  .score-num{font-size:56px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+  .score-num small{font-size:18px;color:var(--muted);font-weight:600}
+  .verdict{font-size:22px;font-weight:800;letter-spacing:.4px}
+  .verdict.pass{color:var(--green)} .verdict.fail{color:var(--red)}
+  .bar-row{display:grid;grid-template-columns:minmax(140px,240px) 1fr 86px;gap:12px;
+    align-items:center;margin:9px 0;font-size:14px}
+  @media(max-width:560px){.bar-row{grid-template-columns:1fr 70px}.bar-row .track{grid-column:1/-1;order:3}}
+  .track{height:12px;background:var(--soft);border-radius:6px;overflow:hidden}
+  .track i{display:block;height:100%;background:var(--blue)}
+  .track i.weak{background:var(--red)} .track i.mid{background:var(--orange)}
+  details.review-q{border:1px solid var(--line);border-radius:6px;margin:10px 0;background:#fff}
+  details.review-q summary{padding:13px 15px;cursor:pointer;font-weight:600;min-height:2.25rem}
+  details.review-q .body{padding:0 15px 15px}
+  .tag{font-size:12px;font-weight:800;padding:2px 8px;border-radius:4px;vertical-align:1px}
+  .tag.ok{background:var(--green-bg);color:var(--green)}
+  .tag.no{background:var(--red-bg);color:var(--red)}
+  .ans-line{margin:5px 0}
+  .expl{background:var(--soft);border-radius:6px;padding:12px 14px;margin-top:10px}
+
+  /* modal */
+  .modal{position:fixed;inset:0;background:rgba(19,26,34,.55);z-index:70;display:none;
+    align-items:center;justify-content:center;padding:18px}
+  .modal.on{display:flex}
+  .modal-box{background:#fff;border-radius:8px;max-width:460px;width:100%;padding:24px;
+    box-shadow:0 12px 40px rgba(0,0,0,.35)}
+  .modal-box h2{margin-bottom:8px}
+  .modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;flex-wrap:wrap}
+  footer{max-width:1180px;margin:0 auto;padding:0 18px 34px;color:var(--muted);font-size:13px}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="brand"><span class="cloud" aria-hidden="true">☁</span>
+      <span>Centro de Exames<small>Simulação de certificação AWS</small></span>
+    </div>
+    <div class="spacer"></div>
+    <div class="exam-clock" id="examClock">
+      <span class="qcount" id="clockQ"></span>
+      <span class="timer" id="clockTimer" role="timer" aria-label="Tempo restante">--:--</span>
+    </div>
+  </div>
+  <div class="smile"></div>
+</header>
+
+<main class="wrap" id="app" aria-live="polite"></main>
+
+<footer>
+  Questões originais de estudo, no formato e no ritmo da prova real — não são questões oficiais da AWS.
+  Confira sempre o guia de exame vigente antes de agendar. Pontuação aqui é uma estimativa proporcional (100–1000).
+</footer>
+
+<div class="drawer" id="drawer" role="dialog" aria-label="Navegador de questões">
+  <div class="drawer-panel">
+    <div style="display:flex;align-items:center;gap:10px">
+      <h2 style="flex:1;margin:0">Questões</h2>
+      <button class="btn" id="drawerClose">Fechar</button>
+    </div>
+    <div class="nav-grid" id="navGrid"></div>
+    <div class="legend">
+      <span><i style="background:#eaf4fb;border:1.5px solid var(--blue)"></i>Respondida</span>
+      <span><i style="background:#fff;border:1.5px solid #aab7b8"></i>Em branco</span>
+      <span style="color:var(--amber)">⚑ Marcada p/ revisão</span>
+    </div>
+    <button class="btn btn-block" id="drawerReview" style="margin-top:20px">Revisar todas e encerrar</button>
+  </div>
+</div>
+
+<div class="modal" id="modal" role="alertdialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal-box">
+    <h2 id="modalTitle">Encerrar a prova?</h2>
+    <p id="modalText"></p>
+    <div class="modal-actions">
+      <button class="btn" id="modalCancel">Voltar à prova</button>
+      <button class="btn btn-danger" id="modalConfirm">Encerrar e ver resultado</button>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* Banco de questões: [domínio, enunciado, alternativas, correta(s), explicação]
+   correta = índice, ou lista de índices para "selecione DUAS". */
+var BANK = {};
+</script>
+<script>
+BANK["CLF-C02"]=[
+["Conceitos de nuvem","Qual é a principal vantagem de migrar uma aplicação com demanda muito variável para a AWS, em vez de manter servidores próprios dimensionados para o pico?",
+["Pagar um valor fixo mensal independente do uso","Escalar recursos para cima e para baixo conforme a demanda, pagando pelo uso","Eliminar a necessidade de qualquer planejamento de capacidade","Garantir que a aplicação nunca fique indisponível"],1,
+"Elasticidade: você provisiona para o uso real e libera recursos fora do pico, em vez de comprar hardware para o pior caso."],
+["Conceitos de nuvem","Uma empresa quer lançar um produto em outra região do mundo em poucos minutos, sem comprar hardware. Qual característica da nuvem isso ilustra?",
+["Alta disponibilidade","Agilidade e alcance global","Tolerância a falhas","Economia de escala"],1,
+"Com regiões e AZs prontas, novos recursos são provisionados em minutos em qualquer lugar — agilidade e alcance global."],
+["Segurança","No modelo de responsabilidade compartilhada, qual item é responsabilidade do cliente?",
+["Segurança física dos data centers","Hipervisor que roda as instâncias EC2","Configurar as regras de um security group","Manutenção dos servidores físicos"],2,
+"A AWS cuida da segurança DA nuvem (físico, hipervisor); o cliente cuida da segurança NA nuvem, como security groups, dados e acessos."],
+["Segurança","Qual serviço ajuda a proteger aplicações web contra ataques comuns como SQL injection e cross-site scripting (XSS)?",
+["AWS Shield","AWS WAF","Amazon Inspector","AWS Artifact"],1,
+"O AWS WAF é o firewall de aplicação web; o Shield protege contra DDoS e o Inspector avalia vulnerabilidades."],
+["Segurança","Um gerente quer conceder a um novo funcionário apenas o acesso necessário para o trabalho dele. Qual prática do IAM isso descreve?",
+["Usuário root compartilhado","Princípio do menor privilégio","Política AdministratorAccess","Chaves de acesso permanentes para todos"],1,
+"Menor privilégio: conceder só as permissões necessárias, preferencialmente via grupos e funções (roles)."],
+["Tecnologia","Qual serviço é um banco de dados relacional gerenciado, com backups automáticos e patches aplicados pela AWS?",
+["Amazon DynamoDB","Amazon RDS","Amazon S3","Amazon Redshift"],1,
+"RDS é o relacional gerenciado (MySQL, PostgreSQL etc.). DynamoDB é NoSQL, S3 é objeto e Redshift é data warehouse."],
+["Tecnologia","Uma equipe quer rodar código em resposta a eventos, sem provisionar nem gerenciar servidores, pagando só pelo tempo de execução. Qual serviço atende?",
+["Amazon EC2","AWS Lambda","Amazon ECS","AWS Elastic Beanstalk"],1,
+"Lambda é serverless orientado a eventos: cobra por invocação e duração, sem servidor para gerenciar."],
+["Tecnologia","Qual serviço distribui conteúdo para usuários no mundo todo a partir de locais de borda (edge locations), reduzindo latência?",
+["Amazon Route 53","AWS Global Accelerator","Amazon CloudFront","Elastic Load Balancing"],2,
+"CloudFront é a CDN da AWS. Route 53 é DNS e o ELB distribui tráfego entre instâncias."],
+["Cobrança e suporte","Qual ferramenta permite criar um alerta quando o gasto mensal previsto ultrapassar um limite definido?",
+["AWS Cost Explorer","AWS Budgets","Calculadora de Preços da AWS","Relatório de custos e uso (CUR)"],1,
+"AWS Budgets cria orçamentos e alertas. Cost Explorer analisa o passado e a Calculadora estima antes de usar."],
+["Cobrança e suporte","Uma carga de trabalho estável rodará 24/7 por 3 anos em EC2. Qual opção tende a dar o maior desconto?",
+["Instâncias sob demanda","Instâncias spot","Savings Plans / instâncias reservadas com compromisso de 3 anos","Hosts dedicados"],2,
+"Compromisso de uso por 1–3 anos (Savings Plans/reservadas) dá os maiores descontos para carga previsível. Spot é barato, mas pode ser interrompido."],
+["Tecnologia","Quais serviços são de armazenamento? (Selecione DUAS.)",
+["Amazon S3","Amazon EBS","Amazon VPC","AWS IAM","Amazon CloudWatch"],[0,1],
+"S3 (objetos) e EBS (volumes de bloco) são armazenamento. VPC é rede, IAM é identidade e CloudWatch é monitoramento."],
+["Conceitos de nuvem","O que é uma Zona de Disponibilidade (AZ)?",
+["Um país onde a AWS opera","Um ou mais data centers isolados dentro de uma região, com energia e rede redundantes","Um servidor físico dedicado a um cliente","Uma rede privada dentro da conta"],1,
+"Cada região tem várias AZs isoladas; distribuir entre AZs protege contra falha de um data center."]
+];
+BANK["AIF-C01"]=[
+["Fundamentos de IA/ML","Qual é a diferença entre IA generativa e machine learning tradicional?",
+["IA generativa só funciona com imagens","IA generativa cria conteúdo novo (texto, imagem, código) a partir de padrões aprendidos; ML tradicional prevê/classifica","ML tradicional não usa dados de treinamento","São exatamente a mesma coisa"],1,
+"Modelos generativos (LLMs, difusão) produzem conteúdo novo; ML clássico foca em previsão e classificação."],
+["Fundamentos de IA/ML","Um modelo de ML acerta quase tudo nos dados de treinamento, mas erra muito com dados novos. Isso é:",
+["Underfitting","Overfitting (sobreajuste)","Viés de amostragem","Data drift"],1,
+"Overfitting: o modelo decorou o treino e generaliza mal. Regularização, mais dados e validação ajudam."],
+["IA generativa","Qual serviço da AWS dá acesso gerenciado a modelos fundacionais de vários provedores via API, sem gerenciar infraestrutura?",
+["Amazon SageMaker AI","Amazon Bedrock","Amazon Rekognition","AWS DeepRacer"],1,
+"Bedrock é o serviço gerenciado de modelos fundacionais (Claude, Titan, Llama etc.) via API."],
+["IA generativa","O que é RAG (Retrieval-Augmented Generation)?",
+["Treinar o modelo do zero com dados da empresa","Buscar documentos relevantes e incluí-los no prompt para fundamentar a resposta do modelo","Aumentar a temperatura do modelo","Comprimir o modelo para rodar no celular"],1,
+"RAG recupera contexto de uma base (ex.: vetores no OpenSearch/Kendra) e injeta no prompt, reduzindo alucinações."],
+["IA generativa","Um chatbot responde com informações inventadas, mas com tom confiante. Esse fenômeno é chamado de:",
+["Overfitting","Alucinação","Tokenização","Fine-tuning"],1,
+"Alucinação é a geração de conteúdo falso/plausível. RAG, guardrails e verificação ajudam a mitigar."],
+["Aplicações de IA","Qual serviço extrai texto e dados estruturados de documentos e formulários escaneados?",
+["Amazon Polly","Amazon Textract","Amazon Translate","Amazon Comprehend"],1,
+"Textract faz OCR inteligente de documentos. Polly é texto→fala, Translate traduz e Comprehend analisa texto."],
+["Aplicações de IA","Uma loja quer recomendações personalizadas de produtos em tempo real, sem equipe de ML. Qual serviço usar?",
+["Amazon Personalize","Amazon Forecast","Amazon Lex","Amazon Kendra"],0,
+"Personalize é o serviço gerenciado de recomendação. Forecast é séries temporais e Lex é chatbot."],
+["IA responsável","Qual prática reduz viés em um modelo que aprova crédito?",
+["Usar só dados de clientes aprovados no passado","Avaliar o desempenho por grupos demográficos e corrigir dados/atributos problemáticos","Aumentar o tamanho do modelo","Remover a etapa de testes"],1,
+"IA responsável exige medir impacto por grupo, revisar dados históricos enviesados e monitorar após o deploy."],
+["Segurança e governança","Ao usar o Amazon Bedrock com dados da empresa, o que acontece com esses dados?",
+["São usados para treinar os modelos públicos","Não são usados para treinar os modelos base e ficam na conta/região do cliente","São compartilhados com outros clientes","São publicados automaticamente"],1,
+"No Bedrock, os dados do cliente não treinam os modelos base; controles de IAM, criptografia e VPC se aplicam."],
+["Fundamentos de IA/ML","O que são tokens em um LLM?",
+["Chaves de API do modelo","Unidades de texto (pedaços de palavras) que o modelo processa; custo e limite de contexto são medidos neles","Usuários simultâneos","Camadas da rede neural"],1,
+"LLMs leem/geram tokens; janela de contexto e cobrança são por token de entrada e saída."],
+["IA generativa","Quais técnicas melhoram a qualidade das respostas de um LLM para uma tarefa específica? (Selecione DUAS.)",
+["Engenharia de prompt com exemplos (few-shot)","Fine-tuning com dados da tarefa","Aumentar a temperatura ao máximo","Remover o prompt de sistema","Usar senhas mais longas"],[0,1],
+"Prompt bem construído (com exemplos) e fine-tuning adaptam o modelo. Temperatura alta aumenta aleatoriedade, não qualidade."],
+["Aplicações de IA","Qual serviço converte fala em texto (transcrição) em tempo real ou de arquivos de áudio?",
+["Amazon Transcribe","Amazon Polly","Amazon Rekognition","Amazon Comprehend Medical"],0,
+"Transcribe é fala→texto; Polly faz o caminho inverso (texto→fala)."]
+];
+</script>
+<script>
+BANK["SAA-C03"]=[
+["Arquiteturas seguras","Uma aplicação em EC2 precisa ler objetos de um bucket S3 sem chaves de acesso gravadas no código. Qual é a forma recomendada?",
+["Criar um usuário IAM e colocar as chaves no código","Anexar uma IAM role à instância com permissão de leitura no bucket","Tornar o bucket público","Usar as credenciais do usuário root"],1,
+"Roles fornecem credenciais temporárias via instance profile — nada de chaves estáticas no código."],
+["Arquiteturas resilientes","Um site em EC2 atrás de um ALB deve sobreviver à falha de uma AZ sem intervenção manual. O que configurar?",
+["Auto Scaling group com subnets em pelo menos duas AZs e health checks do ALB","Uma instância maior em uma única AZ","Snapshots diários do EBS","Um Elastic IP na instância principal"],0,
+"ASG multi-AZ + health check substitui instâncias/AZ com falha automaticamente."],
+["Alta performance","Um banco RDS MySQL sofre com muitas leituras repetidas de relatórios. Qual solução reduz a carga com menor mudança na aplicação?",
+["Aumentar o tamanho da instância","Adicionar réplicas de leitura e direcionar os relatórios a elas","Migrar para DynamoDB","Ativar Multi-AZ"],1,
+"Read replicas absorvem leitura. Multi-AZ é para disponibilidade (failover), não escala de leitura."],
+["Custo otimizado","Arquivos acessados raramente, mas que precisam estar disponíveis em milissegundos quando pedidos, devem ir para qual classe do S3?",
+["S3 Standard","S3 Standard-IA","S3 Glacier Deep Archive","S3 One Zone-IA"],1,
+"Standard-IA: armazenamento mais barato, recuperação imediata, taxa por GB recuperado. Glacier tem espera de horas."],
+["Arquiteturas seguras","Instâncias em subnet privada precisam baixar atualizações da internet sem receber conexões de entrada. O que usar?",
+["Internet gateway na subnet privada","NAT gateway em subnet pública com rota 0.0.0.0/0","VPC peering","Elastic IP em cada instância"],1,
+"NAT gateway permite saída para a internet sem expor as instâncias a conexões de entrada."],
+["Alta performance","Uma API global tem usuários em vários continentes e latência alta até a região principal. Qual serviço melhora a latência de requisições dinâmicas (não cacheáveis)?",
+["Amazon CloudFront","AWS Global Accelerator","Route 53 com registro simples","S3 Transfer Acceleration"],1,
+"Global Accelerator roteia pela rede da AWS até o endpoint saudável mais próximo — ideal para tráfego dinâmico/TCP/UDP."],
+["Arquiteturas resilientes","Pedidos de uma loja não podem se perder se o processamento falhar. Qual padrão desacopla o recebimento do processamento?",
+["Chamar o serviço de processamento de forma síncrona","Publicar os pedidos em uma fila SQS e processar com workers","Gravar em um arquivo local na instância","Usar apenas cache em memória"],1,
+"SQS desacopla e absorve picos; mensagens persistem até serem processadas (com DLQ para falhas)."],
+["Custo otimizado","Um job de processamento em lote tolera interrupções e roda à noite. Qual opção de EC2 reduz mais o custo?",
+["Sob demanda","Instâncias spot","Reservadas de 3 anos","Hosts dedicados"],1,
+"Spot usa capacidade ociosa com até ~90% de desconto — perfeito para batch tolerante a interrupção."],
+["Arquiteturas seguras","Dados sensíveis no S3 devem ser criptografados com chave gerenciada pelo cliente, com rotação e auditoria de uso. Qual opção?",
+["SSE-S3","SSE-KMS com chave do cliente (CMK)","Criptografia só no cliente sem chave","Nenhuma, S3 já é privado"],1,
+"SSE-KMS com CMK dá controle de política, rotação e trilha no CloudTrail."],
+["Alta performance","Uma aplicação precisa de cache em memória com estruturas de dados ricas (listas, conjuntos) e persistência opcional. Qual serviço?",
+["ElastiCache for Memcached","ElastiCache for Redis","DynamoDB Accelerator (DAX)","CloudFront"],1,
+"Redis oferece estruturas ricas, replicação e persistência; Memcached é cache simples multithread. DAX é só para DynamoDB."],
+["Arquiteturas resilientes","Quais recursos aumentam a disponibilidade de um banco RDS? (Selecione DUAS.)",
+["Multi-AZ com failover automático","Backups automáticos com point-in-time recovery","Desativar snapshots","Usar uma única AZ maior","Desligar o banco à noite"],[0,1],
+"Multi-AZ faz failover; backups automáticos permitem restaurar para um ponto no tempo."],
+["Custo otimizado","Uma empresa tem várias contas AWS e quer desconto por volume e uma fatura única. O que usar?",
+["AWS Organizations com faturamento consolidado","Uma conta por funcionário sem organização","Pagar cada conta com cartão separado","AWS Budgets em cada conta"],0,
+"Organizations consolida a fatura e agrega uso para descontos (ex.: Savings Plans compartilhados)."]
+];
+BANK["DVA-C03"]=[
+["Desenvolvimento","Uma função Lambda precisa de uma biblioteca compartilhada entre várias funções. Qual recurso evita duplicar o código em cada pacote?",
+["Variáveis de ambiente","Lambda layers","Aliases","Provisioned concurrency"],1,
+"Layers empacotam bibliotecas/dependências compartilhadas e são anexadas às funções."],
+["Desenvolvimento","Uma API no API Gateway deve rejeitar requisições sem chave válida de clientes parceiros, com limite de uso por cliente. O que configurar?",
+["API keys com usage plans","CORS aberto","Cache de estágio","Mapeamento de modelos"],0,
+"Usage plans + API keys controlam quota e throttling por cliente (não substituem autenticação forte)."],
+["Segurança","Uma aplicação precisa guardar a senha de um banco com rotação automática a cada 30 dias. Qual serviço?",
+["AWS Systems Manager Parameter Store (String)","AWS Secrets Manager","Variável de ambiente no Lambda","Arquivo no S3"],1,
+"Secrets Manager rotaciona segredos automaticamente (ex.: credenciais RDS) com integração nativa."],
+["Implantação","Qual estratégia de deploy no CodeDeploy desloca o tráfego gradualmente e permite rollback rápido se alarmes dispararem?",
+["All-at-once","Canary/linear com rollback automático por alarme do CloudWatch","Blue/green manual sem testes","Deploy direto em produção sem monitoramento"],1,
+"Canary/linear expõe uma fração do tráfego primeiro; alarmes disparam rollback automático."],
+["Desenvolvimento","Um consumidor SQS processa a mesma mensagem duas vezes ocasionalmente. Como tornar o processamento seguro?",
+["Aumentar o visibility timeout para zero","Tornar o processamento idempotente (ex.: chave de deduplicação no DynamoDB)","Excluir a fila e recriar","Usar apenas um consumidor"],1,
+"SQS padrão entrega pelo menos uma vez; idempotência (ou fila FIFO com dedup) evita efeito duplicado."],
+["Solução de problemas","Uma função Lambda falha ao acessar um RDS em subnet privada com timeout. Qual é a causa mais provável?",
+["Falta de memória na função","A função não está associada à VPC/subnets corretas ou o security group bloqueia a porta do banco","O RDS não suporta Lambda","Falta de layer"],1,
+"Lambda em VPC precisa de subnets + security group liberando a porta do banco; timeout geralmente é rede/SG."],
+["Desenvolvimento","Qual recurso do DynamoDB permite reagir a inserções/alterações de itens em tempo quase real, por exemplo para atualizar um índice de busca?",
+["DynamoDB Streams + Lambda","Global Tables","DAX","Point-in-time recovery"],0,
+"Streams capturam mudanças item a item e disparam Lambda para processar o evento."],
+["Segurança","Usuários de um app móvel precisam acessar o S3 apenas à própria pasta, com credenciais temporárias. Qual abordagem?",
+["Chaves permanentes no app","Amazon Cognito identity pools com role e política usando a variável do usuário","Bucket público com prefixo secreto","Compartilhar o usuário root"],1,
+"Cognito federa a identidade e emite credenciais temporárias; a política limita pelo ID do usuário."],
+["Implantação","Infraestrutura como código: qual serviço usa templates JSON/YAML e gerencia stacks com rollback em caso de falha?",
+["AWS CloudFormation","AWS CodeBuild","AWS Config","Amazon Inspector"],0,
+"CloudFormation provisiona stacks declarativamente e faz rollback se a criação falhar."],
+["Desenvolvimento","Uma API precisa de respostas em tempo real bidirecionais (chat). Qual opção do API Gateway atende?",
+["REST API com cache","WebSocket API","HTTP API com integração mock","API privada com VPC endpoint"],1,
+"WebSocket APIs mantêm conexão bidirecional para chat, notificações e dashboards ao vivo."],
+["Solução de problemas","Quais ferramentas ajudam a rastrear uma requisição que atravessa API Gateway, Lambda e DynamoDB? (Selecione DUAS.)",
+["AWS X-Ray","CloudWatch Logs com correlation ID","AWS Trusted Advisor","Amazon Macie","AWS Artifact"],[0,1],
+"X-Ray mostra o trace ponta a ponta; logs estruturados com ID de correlação ligam os serviços."],
+["Desenvolvimento","Um upload de arquivo grande direto do navegador para o S3, sem passar pelo servidor da aplicação, deve usar:",
+["URL pré-assinada (presigned URL) de PUT/multipart","Credenciais root no JavaScript","FTP para a instância EC2","API Gateway como proxy do arquivo inteiro"],0,
+"Presigned URLs autorizam o upload direto ao S3 por tempo limitado, sem expor credenciais."]
+];
+</script>
+<script>
+BANK["SOA-C03"]=[
+["Monitoramento","Um alarme do CloudWatch deve disparar quando a CPU média de um ASG passar de 80% por 10 minutos e notificar a equipe. Qual combinação usar?",
+["Alarme de métrica + tópico SNS com assinatura de e-mail","CloudTrail + S3","AWS Config + Lambda","Trusted Advisor + e-mail"],0,
+"Alarme avalia a métrica no período e publica no SNS, que distribui a notificação."],
+["Confiabilidade","Snapshots de EBS devem ser criados diariamente e apagados após 30 dias, sem scripts manuais. Qual serviço?",
+["Amazon Data Lifecycle Manager","AWS Backup apenas para RDS","CloudWatch Events com cron manual","S3 Lifecycle"],0,
+"DLM automatiza criação/retenção de snapshots EBS (e AMIs) por política."],
+["Operações","Para aplicar patches de segurança em dezenas de instâncias EC2 em janela de manutenção, sem SSH manual, use:",
+["AWS Systems Manager Patch Manager","Login manual em cada instância","Recriar as instâncias do zero","AWS Inspector"],0,
+"Patch Manager aplica baselines de patch em frota, com janelas e relatórios de conformidade."],
+["Segurança","Qual serviço registra chamadas de API na conta (quem fez o quê, quando) para auditoria?",
+["Amazon CloudWatch","AWS CloudTrail","VPC Flow Logs","AWS X-Ray"],1,
+"CloudTrail é a trilha de auditoria de API. Flow Logs registram tráfego de rede; CloudWatch, métricas/logs."],
+["Rede","Usuários reclamam que um site não resolve. No Route 53, o registro que aponta o domínio para um ALB deve ser do tipo:",
+["CNAME para o IP do ALB","Alias (A) para o ALB","MX","TXT"],1,
+"Registro alias aponta para recursos AWS (ALB, CloudFront) e funciona até no apex do domínio."],
+["Monitoramento","Logs de aplicação em EC2 precisam ir para o CloudWatch Logs. O que instalar/configurar?",
+["Agente do CloudWatch (unified agent) com permissão IAM","Apenas abrir a porta 22","Um NAT gateway","Um bucket S3 público"],0,
+"O agente coleta logs/métricas do SO e envia ao CloudWatch usando a role da instância."],
+["Confiabilidade","Um ASG substitui instâncias que o ALB marca como não saudáveis. Qual configuração garante isso?",
+["Health check type = ELB no Auto Scaling group","Health check apenas de EC2","Desativar health checks","Aumentar o cooldown para 1 hora"],0,
+"Com health check ELB, o ASG usa o veredito do balanceador e troca instâncias ruins."],
+["Custo","Qual ferramenta mostra recomendações de instâncias EC2 subutilizadas e volumes EBS ociosos?",
+["AWS Trusted Advisor / Compute Optimizer","AWS Artifact","Amazon Macie","AWS Shield"],0,
+"Trusted Advisor e Compute Optimizer apontam desperdício e rightsizing com base em uso."],
+["Segurança","Uma regra deve alertar se algum bucket S3 ficar público. Qual serviço avalia conformidade continuamente?",
+["AWS Config com regra gerenciada","CloudWatch dashboard","S3 Storage Lens apenas","AWS Budgets"],0,
+"AWS Config avalia recursos contra regras e pode remediar automaticamente via SSM."],
+["Operações","Para executar um comando em 200 instâncias sem abrir SSH, com registro de saída, use:",
+["Systems Manager Run Command","Chave SSH compartilhada","Console serial de cada instância","User data e reboot"],0,
+"Run Command executa via agente SSM, sem portas de entrada, com auditoria."],
+["Rede","Quais itens são necessários para uma instância em subnet pública acessar a internet? (Selecione DUAS.)",
+["Rota para internet gateway na route table","IP público ou Elastic IP","NAT gateway na mesma subnet","VPC peering","Endpoint de gateway"],[0,1],
+"Subnet pública = rota para IGW + IP público. NAT é para subnet privada sair."],
+["Monitoramento","Um dashboard deve mostrar métricas de várias contas e regiões em um só lugar. O CloudWatch permite isso com:",
+["Cross-account/cross-region dashboards (observabilidade entre contas)","Apenas exportando CSV","Um alarme por conta","Logs impressos"],0,
+"CloudWatch cross-account observability centraliza métricas, logs e traces de várias contas."]
+];
+BANK["DEA-C01"]=[
+["Ingestão","Arquivos CSV chegam a um bucket S3 ao longo do dia e devem ser catalogados automaticamente para consulta SQL. Qual combinação é a mais simples?",
+["Glue crawler para catalogar + Athena para consultar","Importar manualmente para o RDS","EC2 com script cron","Redshift Spectrum sem catálogo"],0,
+"Crawler infere schema e popula o Glue Data Catalog; Athena consulta direto no S3 com SQL."],
+["Transformação","Um job Glue (Spark) lê 500 GB de JSON e grava Parquet particionado por data. Qual é o principal benefício do Parquet para o Athena?",
+["Arquivo maior, mas mais bonito","Formato colunar: lê só as colunas necessárias, reduzindo custo e tempo de consulta","Dispensa catálogo","Permite UPDATE linha a linha"],1,
+"Parquet/ORC colunares + particionamento reduzem drasticamente os dados escaneados (e o custo do Athena)."],
+["Armazenamento","Dados brutos, curados e de consumo em camadas (bronze/prata/ouro) no S3 formam qual arquitetura?",
+["Data warehouse","Data lake com zonas/camadas","Banco transacional","Cache distribuído"],1,
+"Data lake em camadas separa bruto de refinado, com governança por zona."],
+["Ingestão","Eventos de cliques chegam a 50 mil/segundo e precisam ser ingeridos com retenção para reprocessamento. Qual serviço?",
+["Amazon Kinesis Data Streams","SQS padrão apenas","Transferência por FTP","AWS DataSync"],0,
+"Kinesis Data Streams ingere streaming em escala com retenção e múltiplos consumidores."],
+["Transformação","Consultas no Athena estão caras porque escaneam o bucket inteiro. Qual ação reduz mais o custo?",
+["Aumentar a concorrência","Particionar os dados e filtrar pela partição nas consultas","Usar SELECT *","Trocar para CSV"],1,
+"Athena cobra por dado escaneado: partição + formato colunar + selecionar só colunas necessárias."],
+["Orquestração","Um pipeline diário tem dependências entre ingestão, transformação e validação, com retries e alertas. Qual serviço orquestra?",
+["AWS Step Functions ou Apache Airflow gerenciado (MWAA)","CloudWatch dashboard","S3 Event Notifications sozinho","IAM roles"],0,
+"Step Functions/MWAA modelam o fluxo com dependências, retries e tratamento de erro."],
+["Qualidade","Antes de publicar a tabela curada, é preciso validar nulos, duplicidades e faixas de valores. Qual recurso do Glue ajuda?",
+["Glue Data Quality (regras DQDL)","Glue crawler apenas","Athena workgroups","Lake Formation tags"],0,
+"Glue Data Quality avalia regras (completude, unicidade etc.) e pode barrar a publicação."],
+["Segurança e governança","Permissões finas por tabela/coluna no data lake, para vários consumidores, devem ser gerenciadas com:",
+["Políticas de bucket apenas","AWS Lake Formation","Security groups","ACLs públicas"],1,
+"Lake Formation centraliza permissões granulares (tabela, coluna, linha) integradas a Athena/Redshift/EMR."],
+["Armazenamento","Relatórios BI pesados com joins entre bilhões de linhas e usuários simultâneos pedem qual serviço?",
+["Amazon Redshift","DynamoDB","ElastiCache","S3 Glacier"],0,
+"Redshift é o data warehouse colunar MPP para analytics pesado e concorrente."],
+["Ingestão","Um banco on-premises precisa ser replicado continuamente para o S3/Redshift com mínima parada. Qual serviço?",
+["AWS Database Migration Service (DMS) com CDC","Snowball apenas","Backup manual em CSV","DataSync"],0,
+"DMS migra e replica mudanças contínuas (CDC) com pouco downtime."],
+["Transformação","Quais formatos são colunares e recomendados para analytics no S3? (Selecione DUAS.)",
+["Parquet","ORC","CSV","JSON linha a linha","XML"],[0,1],
+"Parquet e ORC são colunares e comprimidos — padrão para Athena/EMR/Redshift Spectrum."],
+["Orquestração","Um job Glue falha por falta de memória ao processar arquivo único gigante com skew. Qual ajuste ajuda primeiro?",
+["Aumentar DPUs/workers e reparticionar os dados para equilibrar o processamento","Desativar logs","Rodar menos vezes","Trocar o bucket de região"],0,
+"Skew concentra dados em poucos executores; reparticionar e escalar workers equilibra a carga."]
+];
+</script>
+<script>
+BANK["MLA-C01"]=[
+["Preparação de dados","Uma coluna categórica com 10 mil valores distintos será usada em um modelo de árvore. Qual codificação tende a funcionar melhor que one-hot?",
+["One-hot com 10 mil colunas","Target encoding ou embeddings, com validação para evitar vazamento","Apagar a coluna sempre","Converter para texto livre"],1,
+"Alta cardinalidade explode o one-hot; target encoding/embeddings resumem a categoria (cuidado com leakage)."],
+["Modelagem","Para prever churn (sim/não) com classes muito desbalanceadas (2% positivos), qual métrica é mais informativa que acurácia?",
+["Acurácia","AUC-PR / F1 da classe positiva","Erro quadrático médio","R²"],1,
+"Com 2% de positivos, prever 'não' sempre dá 98% de acurácia e zero valor. PR-AUC/F1 enxergam a classe rara."],
+["MLOps","No SageMaker, qual recurso versiona modelos aprovados e controla promoção entre ambientes?",
+["Model Registry","Feature Store","Ground Truth","JumpStart"],0,
+"Model Registry versiona, aprova e promove modelos com linhagem."],
+["Preparação de dados","Features calculadas em batch para treino e em tempo real para inferência precisam ser consistentes. Qual serviço evita treino/serving skew?",
+["SageMaker Feature Store (online + offline)","S3 apenas","CloudWatch","Athena"],0,
+"Feature Store mantém a mesma definição para treino (offline) e inferência (online)."],
+["Modelagem","Um modelo em produção piora porque a distribuição dos dados de entrada mudou. Isso é:",
+["Overfitting","Data drift — monitorar com SageMaker Model Monitor","Underfitting","Falta de GPU"],1,
+"Drift de dados/conceito degrada o modelo; Model Monitor detecta e alerta."],
+["Implantação","Inferência com picos imprevisíveis e longos períodos ociosos, tolerando cold start de segundos. Qual endpoint do SageMaker?",
+["Real-time endpoint sempre ligado","Serverless Inference","Batch Transform","Multi-model endpoint"],1,
+"Serverless Inference escala a zero e cobra por uso — ideal para tráfego esporádico."],
+["Modelagem","Qual técnica reduz overfitting em redes neurais desligando neurônios aleatoriamente no treino?",
+["Dropout","Aumentar épocas sem limite","Remover a validação","Usar learning rate maior sempre"],0,
+"Dropout (e regularização L1/L2, early stopping) combatem overfitting."],
+["Preparação de dados","Imagens precisam ser rotuladas por humanos com controle de qualidade. Qual serviço gerencia a rotulagem?",
+["SageMaker Ground Truth","Amazon Rekognition apenas","AWS Glue","Amazon Comprehend"],0,
+"Ground Truth orquestra rotuladores, consolida respostas e pode usar active learning."],
+["MLOps","Para experimentar hiperparâmetros automaticamente buscando a melhor métrica, use:",
+["SageMaker Automatic Model Tuning (busca bayesiana)","Treinar uma vez com padrão","Aumentar o dataset sem testar","Mudar a região"],0,
+"AMT roda vários jobs de treino explorando hiperparâmetros de forma eficiente."],
+["Implantação","Testar uma nova versão do modelo com 10% do tráfego real antes de promover é:",
+["Shadow/canary deployment com variantes de produção","Treino distribuído","Feature engineering","Data augmentation"],0,
+"Variantes de produção permitem A/B e canary com métricas reais antes da promoção total."],
+["Segurança","Quais controles protegem dados de treino no SageMaker? (Selecione DUAS.)",
+["Criptografia com KMS e VPC sem acesso à internet","IAM roles de menor privilégio","Bucket público para facilitar","Chaves root nos notebooks","Desativar CloudTrail"],[0,1],
+"KMS + VPC isolada + IAM mínimo são a base; nunca dados públicos ou credenciais root."],
+["Modelagem","Prever o preço de um imóvel (valor contínuo) é um problema de:",
+["Classificação","Regressão","Clustering","Detecção de anomalias apenas"],1,
+"Saída contínua = regressão (métricas como RMSE/MAE)."]
+];
+BANK["SAP-C03"]=[
+["Complexidade organizacional","Uma empresa com 200 contas AWS quer impedir que qualquer conta desative o CloudTrail. Qual mecanismo impõe isso?",
+["Pedir por e-mail aos administradores","Service Control Policies (SCPs) no AWS Organizations negando a ação","IAM policy em cada usuário","AWS Config apenas detectando"],1,
+"SCP é o teto de permissão da organização: nem o root da conta membro escapa."],
+["Migração","Migrar 500 servidores on-premises para EC2 com replicação contínua e cutover planejado. Qual serviço?",
+["AWS Application Migration Service (MGN)","Snowball Edge","DataSync","Transfer Family"],0,
+"MGN replica servidores continuamente e orquestra o cutover (lift-and-shift)."],
+["Resiliência","Uma aplicação crítica precisa de RPO quase zero e RTO de minutos entre regiões. Qual estratégia?",
+["Backup e restauração","Pilot light","Warm standby","Multi-site ativo-ativo"],3,
+"Ativo-ativo multi-região dá menor RPO/RTO, ao maior custo/complexidade."],
+["Custo","Várias contas têm Savings Plans subutilizados enquanto outras pagam sob demanda. Qual configuração resolve?",
+["Desligar o compartilhamento","Compartilhamento de Savings Plans no faturamento consolidado da organização","Comprar mais planos em cada conta","Usar apenas spot"],1,
+"No consolidated billing, o benefício do plano é aplicado ao uso agregado das contas."],
+["Rede","50 VPCs e redes on-premises precisam se falar com roteamento central e inspeção. Qual arquitetura?",
+["VPC peering em malha completa","Transit Gateway com tabelas de rota e appliance de inspeção","VPN site-to-site para cada VPC","Internet pública"],1,
+"Transit Gateway é o hub de rede; peering em malha não escala nem é transitivo."],
+["Segurança","Acesso de funcionários a várias contas com SSO e permissões por função, sem usuários IAM locais. Qual serviço?",
+["AWS IAM Identity Center","Usuário root compartilhado","Chaves de acesso por pessoa","Cognito"],0,
+"Identity Center centraliza SSO e permission sets para todas as contas da organização."],
+["Migração","Um banco Oracle on-premises será migrado para Aurora PostgreSQL com conversão de schema. Quais serviços? (Selecione DUAS.)",
+["AWS Schema Conversion Tool (SCT)","AWS DMS","Snowcone","DataSync","Transfer Family"],[0,1],
+"SCT converte schema/código; DMS migra dados e replica mudanças até o cutover."],
+["Resiliência","DNS deve direcionar usuários para a região saudável e falhar automaticamente. Qual recurso do Route 53?",
+["Registro simples","Health checks com política de failover/latência","Registro TXT","DNSSEC apenas"],1,
+"Health checks + políticas (failover, latência, geolocalização) fazem o roteamento inteligente."],
+["Complexidade organizacional","Novos ambientes devem nascer com rede, logs e guardrails padronizados. Qual serviço automatiza a criação de contas governadas?",
+["AWS Control Tower","CloudFormation manual por conta","Console da AWS","Trusted Advisor"],0,
+"Control Tower cria contas com landing zone, guardrails e Account Factory."],
+["Custo","Uma carga analítica em EMR roda 6h/dia e tolera interrupção de nós de tarefa. Qual desenho reduz custo sem perder o job?",
+["Tudo sob demanda","Nós core sob demanda/reservados + nós task em spot","Tudo spot, inclusive o nó master","Instâncias maiores sempre ligadas"],1,
+"Spot nos task nodes (sem HDFS) corta custo; core/master ficam estáveis."],
+["Segurança","Detectar credenciais vazadas, buckets públicos e atividade anômala em todas as contas, centralizado. Qual combinação?",
+["GuardDuty + Security Hub na conta de segurança","Apenas CloudTrail local","Antivírus nas instâncias","AWS Artifact"],0,
+"GuardDuty detecta ameaças; Security Hub agrega achados de todas as contas/serviços."],
+["Rede","Aplicações em VPC precisam acessar S3/DynamoDB sem sair para a internet e sem NAT. O que usar?",
+["Gateway VPC endpoints","NAT gateway","Internet gateway","VPN"],0,
+"Gateway endpoints (S3/DynamoDB) são gratuitos e mantêm o tráfego na rede da AWS."]
+];
+</script>
+<script>
+BANK["DOP-C02"]=[
+["CI/CD","Um pipeline deve parar para aprovação manual antes de promover para produção. Qual recurso do CodePipeline?",
+["Manual approval action","Source action","Cache do CodeBuild","Artifact store"],0,
+"A ação de aprovação manual pausa o pipeline até alguém aprovar (com notificação SNS)."],
+["Automação","Atualizar a AMI de um ASG sem downtime, substituindo instâncias gradualmente, é feito com:",
+["Instance refresh do Auto Scaling","Desligar tudo e religar","Editar cada instância via SSH","Trocar o ALB"],0,
+"Instance refresh troca as instâncias em ondas respeitando o mínimo saudável."],
+["Monitoramento","Métricas e logs de várias contas devem ser analisados em uma conta central de observabilidade. Qual recurso?",
+["CloudWatch cross-account observability","Exportar prints","Um dashboard por conta sem integração","CloudTrail Lake apenas"],0,
+"Observabilidade entre contas centraliza métricas, logs, traces e alarmes."],
+["Resiliência","Testar a resiliência injetando falhas controladas (derrubar AZ, latência) em produção é papel de:",
+["AWS Fault Injection Service (FIS)","AWS Config","Trusted Advisor","Inspector"],0,
+"FIS executa experimentos de chaos engineering com guardrails e parada automática."],
+["CI/CD","Deploy blue/green de uma aplicação em ECS com deslocamento de tráfego e rollback por alarme usa:",
+["CodeDeploy com deployment group ECS e alarmes do CloudWatch","Atualizar o serviço na mão","Trocar a imagem e torcer","Desligar o serviço antigo antes"],0,
+"CodeDeploy gerencia os target groups blue/green, o shift e o rollback."],
+["Automação","Infraestrutura deve ser criada igual em dev/homolog/prod a partir de código versionado. Qual prática?",
+["IaC com CloudFormation/CDK e pipeline de deploy","Cliques no console documentados em wiki","Copiar snapshots","Scripts soltos sem versão"],0,
+"IaC versionado + pipeline garante ambientes reproduzíveis e auditáveis."],
+["Segurança","Segredos usados no CodeBuild não devem ficar em texto puro no buildspec. Onde guardar?",
+["Secrets Manager / Parameter Store, referenciados no buildspec","No repositório Git","Em variável pública do projeto","No nome do bucket"],0,
+"Referencie segredos do Secrets Manager/SSM; nunca commite credenciais."],
+["Monitoramento","Um alarme deve considerar vários sinais (CPU alta E erros 5xx) para reduzir falso positivo. Qual recurso?",
+["Alarme composto do CloudWatch","Dois alarmes separados sem relação","Dashboard apenas","Log metric filter"],0,
+"Alarmes compostos combinam alarmes com lógica AND/OR."],
+["Resiliência","Backups de EBS, RDS, DynamoDB e EFS com política única e cópia entre regiões são gerenciados por:",
+["AWS Backup","Snapshots manuais","S3 Lifecycle","Data Lifecycle Manager apenas"],0,
+"AWS Backup centraliza planos, retenção, cópia cross-region e vault lock."],
+["Automação","Quando um recurso fora do padrão é criado, ele deve ser corrigido automaticamente. Qual combinação?",
+["AWS Config rule + remediação via SSM Automation","E-mail para a equipe apenas","CloudWatch dashboard","Trusted Advisor semanal"],0,
+"Config detecta não conformidade e dispara a remediação automática."],
+["CI/CD","Quais práticas reduzem risco em deploy? (Selecione DUAS.)",
+["Testes automatizados no pipeline antes do deploy","Canary com rollback automático por métricas","Deploy sexta à noite sem monitoramento","Pular homologação","Desativar alarmes durante o deploy"],[0,1],
+"Testes no pipeline + exposição gradual com rollback são a base de deploy seguro."],
+["Monitoramento","Rastrear onde uma requisição gasta tempo entre microserviços (mapa de serviços, latências) é função de:",
+["AWS X-Ray","CloudTrail","VPC Flow Logs","GuardDuty"],0,
+"X-Ray mostra traces e o service map com gargalos e erros por serviço."]
+];
+BANK["SCS-C02"]=[
+["Detecção","Qual serviço usa ML e inteligência de ameaças para detectar comportamento malicioso (ex.: mineração de cripto, exfiltração) nas contas?",
+["Amazon GuardDuty","AWS WAF","Amazon Inspector","AWS Shield Standard"],0,
+"GuardDuty analisa CloudTrail, Flow Logs e DNS em busca de ameaças."],
+["Proteção de dados","Descobrir dados pessoais (PII) armazenados em buckets S3 em larga escala é função de:",
+["Amazon Macie","AWS KMS","Amazon Detective","AWS Artifact"],0,
+"Macie classifica objetos do S3 e alerta sobre dados sensíveis expostos."],
+["Infraestrutura","Proteger contra DDoS volumétrico grande, com equipe de resposta e proteção de custos, exige:",
+["AWS Shield Advanced","Security groups apenas","AWS WAF apenas","NACLs"],0,
+"Shield Advanced adiciona mitigação avançada, DRT 24/7 e proteção contra picos de custo."],
+["Identidade","Uma política deve impedir qualquer ação fora da região sa-east-1, mesmo para administradores da conta membro. Qual mecanismo?",
+["SCP com condição aws:RequestedRegion","Política de senha","MFA","Tags"],0,
+"SCP no Organizations limita regiões para toda a conta, sem exceção local."],
+["Detecção","Investigar a causa raiz de um achado do GuardDuty, com grafo de entidades e linha do tempo, é papel de:",
+["Amazon Detective","Amazon Macie","AWS Config","CloudWatch Logs Insights apenas"],0,
+"Detective monta a investigação visual a partir dos dados de segurança."],
+["Proteção de dados","Chaves de criptografia devem ser gerenciadas com controle de política, rotação e auditoria. Qual serviço?",
+["AWS KMS","AWS Certificate Manager","Secrets Manager apenas","CloudHSM para tudo"],0,
+"KMS gerencia chaves com políticas, rotação automática e trilha no CloudTrail."],
+["Infraestrutura","Vulnerabilidades em instâncias EC2 e imagens de contêiner no ECR são avaliadas continuamente por:",
+["Amazon Inspector","GuardDuty","WAF","Shield"],0,
+"Inspector escaneia EC2/ECR/Lambda em busca de CVEs e exposição de rede."],
+["Identidade","Acesso temporário elevado (just-in-time) para tarefas administrativas, com aprovação e expiração, reduz qual risco?",
+["Credenciais permanentes com privilégio alto sempre ativas","Latência de rede","Custo de armazenamento","Falta de backup"],0,
+"Privilégio sob demanda e temporário reduz a janela de abuso de credenciais."],
+["Detecção","Centralizar achados de GuardDuty, Inspector, Macie e verificações de conformidade em um painel com score é função de:",
+["AWS Security Hub","AWS Budgets","Trusted Advisor apenas","CloudWatch"],0,
+"Security Hub agrega achados (ASFF) e roda padrões de conformidade (CIS, PCI etc.)."],
+["Proteção de dados","Um bucket S3 não deve ser acessível de fora da VPC da empresa. Qual controle reforça isso?",
+["Política de bucket com condição aws:SourceVpce + VPC endpoint","Tornar o bucket público com senha","Renomear o bucket","Ativar versionamento apenas"],0,
+"Condição de origem (VPC endpoint/organização) na política restringe de onde o acesso pode vir."],
+["Identidade","Quais controles fortalecem o acesso ao console? (Selecione DUAS.)",
+["MFA obrigatório via política (aws:MultiFactorAuthPresent)","SSO com Identity Center e permission sets mínimos","Compartilhar o root com a equipe","Desativar CloudTrail","Senha única para todos"],[0,1],
+"MFA + SSO com menor privilégio; root deve ficar trancado e sem uso diário."],
+["Infraestrutura","Segredos de aplicação com rotação automática e acesso auditado devem ficar em:",
+["AWS Secrets Manager","Código-fonte","Variável de ambiente em texto puro","Bucket público"],0,
+"Secrets Manager rotaciona, versiona e audita o acesso a segredos."]
+];
+</script>
+<script>
+BANK["ANS-C01"]=[
+["Rede híbrida","Uma empresa precisa de conexão dedicada e consistente entre o data center e a AWS, sem passar pela internet pública. Qual serviço?",
+["AWS Direct Connect","VPN site-to-site","Internet gateway","VPC peering"],0,
+"Direct Connect é o circuito dedicado; VPN roda sobre a internet."],
+["Roteamento","Duas VPCs conectadas via peering precisam se comunicar com uma terceira através de uma delas (transitividade). Isso é possível?",
+["Sim, peering é transitivo","Não — peering não é transitivo; use Transit Gateway","Sim, com NAT","Sim, com route table pública"],1,
+"VPC peering não é transitivo. Transit Gateway resolve hub-and-spoke."],
+["Rede híbrida","Qual protocolo de roteamento dinâmico o Direct Connect e a VPN usam para trocar rotas com a rede on-premises?",
+["OSPF","BGP","RIP","EIGRP"],1,
+"BGP é o protocolo de roteamento dinâmico nas conexões híbridas da AWS."],
+["DNS","Resolver nomes de serviços internos (ex.: banco.corp) a partir da VPC, apontando para DNS on-premises, usa:",
+["Route 53 Resolver com regras de encaminhamento (outbound endpoint)","Registro público no Route 53","Hosts file nas instâncias","CloudFront"],0,
+"Resolver endpoints + forwarding rules integram DNS híbrido nos dois sentidos."],
+["Segurança de rede","Inspecionar tráfego entre VPCs e para a internet com firewall gerenciado e regras por domínio usa:",
+["AWS Network Firewall","Security groups apenas","NACLs apenas","WAF"],0,
+"Network Firewall inspeciona tráfego de rede (stateful, domínios, IPS) em escala."],
+["Balanceamento","Uma aplicação TCP de baixa latência precisa de IPs estáticos anycast globais. Qual balanceador?",
+["Application Load Balancer","Network Load Balancer com Global Accelerator","Classic Load Balancer","Gateway Load Balancer"],1,
+"NLB (camada 4) + Global Accelerator dão IPs anycast estáticos e baixa latência."],
+["Balanceamento","Appliances de segurança de terceiros devem inspecionar o tráfego de forma transparente, em escala. Qual balanceador foi feito para isso?",
+["Gateway Load Balancer","ALB","NLB","Route 53"],0,
+"GWLB encaminha tráfego para appliances virtuais via GENEVE, com escalonamento."],
+["Roteamento","Evitar que o tráfego de uma VPC para o S3 passe por NAT/internet, sem custo de endpoint, usa:",
+["Gateway VPC endpoint para S3","Interface endpoint","NAT gateway maior","Direct Connect"],0,
+"Gateway endpoints (S3/DynamoDB) são gratuitos e privados."],
+["Rede híbrida","Redundância de Direct Connect com failover automático para VPN é configurada com:",
+["BGP com AS path/preferências e health checks, VPN como backup","Apenas um link maior","Dois NAT gateways","Route 53 failover apenas"],0,
+"DX primário + VPN backup com BGP é o desenho clássico de resiliência híbrida."],
+["DNS","Usuários devem ser direcionados à região mais próxima, com failover se ela cair. Qual política do Route 53?",
+["Latência com health checks","Ponderada apenas","Multivalor sem health check","Simples"],0,
+"Política de latência + health check roteia para a região saudável mais rápida."],
+["Segurança de rede","Quais controles filtram tráfego em camadas diferentes? (Selecione DUAS.)",
+["Security groups (stateful, na ENI/instância)","NACLs (stateless, na subnet)","IAM policies","Tags","Budgets"],[0,1],
+"SG é stateful no recurso; NACL é stateless na subnet — defesa em profundidade."],
+["Roteamento","Uma VPC precisa de IPv6 público para instâncias, mantendo IPv4 privado. Qual desenho?",
+["Dual-stack: CIDR IPv6 na VPC/subnets + egress-only internet gateway para saída","Apenas NAT64","Desativar IPv4","Usar só Elastic IPs"],0,
+"Dual-stack com egress-only IGW permite saída IPv6 sem entrada não solicitada."]
+];
+BANK["MLS-C01"]=[
+["Engenharia de dados","Para treinar um modelo, dados tabulares de vários sistemas precisam ser limpos e unidos em escala com Spark gerenciado. Qual serviço?",
+["Amazon EMR ou Glue ETL","Lambda apenas","Redshift apenas","Kinesis Video"],0,
+"EMR/Glue processam ETL distribuído para preparar dados de treino."],
+["Modelagem","Qual algoritmo do SageMaker é indicado para classificação/regressão tabular com árvores e costuma ser forte baseline?",
+["XGBoost","K-Means","PCA","BlazingText"],0,
+"XGBoost (gradient boosting) é baseline forte em dados tabulares."],
+["Modelagem","Agrupar clientes em segmentos sem rótulos é um problema de:",
+["Classificação supervisionada","Clustering (ex.: K-Means)","Regressão","Série temporal"],1,
+"Sem rótulos, clustering descobre grupos por similaridade."],
+["Engenharia de dados","Texto de avaliações precisa virar vetores para busca semântica. Qual abordagem atual na AWS?",
+["Embeddings de modelo fundacional (Bedrock) + banco vetorial (OpenSearch/pgvector)","One-hot de cada palavra","Ordenar alfabeticamente","Compressão ZIP"],0,
+"Embeddings capturam significado; índice vetorial faz a busca por similaridade."],
+["Modelagem","Validação cruzada serve principalmente para:",
+["Acelerar o treino","Estimar desempenho de generalização de forma mais confiável que um único split","Aumentar o dataset","Reduzir custo de inferência"],1,
+"K-fold usa os dados melhor para estimar erro fora da amostra."],
+["Implantação","Inferência em lote noturna para milhões de registros, sem endpoint permanente, usa:",
+["SageMaker Batch Transform","Endpoint em tempo real","Serverless Inference","Lambda com timeout de 15 min para tudo"],0,
+"Batch Transform pontua grandes volumes offline e desliga ao terminar."],
+["Modelagem","Um modelo de previsão de demanda com sazonalidade semanal/anual pode usar qual algoritmo/serviço?",
+["DeepAR / Amazon Forecast","K-Means","Object Detection","Seq2Seq"],0,
+"DeepAR/Forecast são feitos para séries temporais com sazonalidade."],
+["Engenharia de dados","Vazamento de dados (leakage) no treino acontece quando:",
+["A feature contém informação do futuro/alvo que não existirá na inferência","O dataset é grande","Usa-se validação","Normalizam-se os dados"],0,
+"Leakage infla métricas offline e quebra em produção — features devem existir no momento da previsão."],
+["Modelagem","Para explicar quais features mais influenciam previsões individuais, usa-se:",
+["SHAP / SageMaker Clarify","Acurácia apenas","Matriz de confusão","Learning rate"],0,
+"Clarify/SHAP atribuem importância por feature, global e localmente."],
+["Implantação","Reduzir latência e custo de um modelo grande para inferência, mantendo qualidade próxima, pode usar:",
+["Compilação/otimização (SageMaker Neo) e instâncias adequadas (ex.: Inferentia)","Treinar de novo maior","Desativar logs","Aumentar batch sem limite"],0,
+"Neo compila para o hardware alvo; Inferentia acelera inferência com menor custo."],
+["Engenharia de dados","Quais práticas melhoram um dataset de treino? (Selecione DUAS.)",
+["Tratar valores ausentes e outliers de forma consciente","Balancear classes ou ajustar pesos quando necessário","Duplicar o conjunto de teste no treino","Usar o alvo como feature","Remover a validação"],[0,1],
+"Limpeza e tratamento de desbalanceamento são básicos; teste no treino é leakage."],
+["Modelagem","Detectar objetos em imagens (caixas delimitadoras) é tarefa de qual tipo de modelo?",
+["Classificação de imagem apenas","Detecção de objetos (ex.: YOLO/SSD, Rekognition Custom Labels)","Clustering","Regressão linear"],1,
+"Detecção localiza e classifica objetos com bounding boxes."]
+];
+</script>
+<script>
+var CERTS=[
+ {code:"CLF-C02",level:"Foundational",name:"AWS Certified Cloud Practitioner",q:65,min:90,pass:700,desc:"Conceitos de nuvem, segurança, tecnologia e cobrança — a porta de entrada."},
+ {code:"AIF-C01",level:"Foundational",name:"AWS Certified AI Practitioner",q:65,min:90,pass:700,desc:"Fundamentos de IA/ML, IA generativa, Bedrock e IA responsável."},
+ {code:"SAA-C03",level:"Associate",name:"AWS Certified Solutions Architect – Associate",q:65,min:130,pass:720,desc:"Projetar arquiteturas seguras, resilientes, performáticas e econômicas."},
+ {code:"DVA-C03",level:"Associate",name:"AWS Certified Developer – Associate",q:65,min:130,pass:720,desc:"Desenvolver, implantar e depurar aplicações na AWS."},
+ {code:"SOA-C03",level:"Associate",name:"AWS Certified SysOps Administrator – Associate",q:65,min:130,pass:720,desc:"Operar, monitorar e manter cargas de trabalho na AWS."},
+ {code:"DEA-C01",level:"Associate",name:"AWS Certified Data Engineer – Associate",q:65,min:130,pass:720,desc:"Ingestão, transformação, orquestração e governança de dados — sua área."},
+ {code:"MLA-C01",level:"Associate",name:"AWS Certified Machine Learning Engineer – Associate",q:65,min:130,pass:720,desc:"Preparar dados, treinar, implantar e monitorar modelos de ML."},
+ {code:"SAP-C03",level:"Professional",name:"AWS Certified Solutions Architect – Professional",q:75,min:180,pass:750,desc:"Arquiteturas complexas multi-conta, migração e otimização em escala."},
+ {code:"DOP-C02",level:"Professional",name:"AWS Certified DevOps Engineer – Professional",q:75,min:180,pass:750,desc:"CI/CD, automação, observabilidade e resiliência em produção."},
+ {code:"SCS-C02",level:"Specialty",name:"AWS Certified Security – Specialty",q:65,min:170,pass:750,desc:"Detecção, proteção de dados e infraestrutura, identidade e resposta a incidentes."},
+ {code:"ANS-C01",level:"Specialty",name:"AWS Certified Advanced Networking – Specialty",q:65,min:170,pass:750,desc:"Redes híbridas, roteamento, DNS e segurança de rede avançada."},
+ {code:"MLS-C01",level:"Specialty",name:"AWS Certified Machine Learning – Specialty",q:65,min:180,pass:750,desc:"Engenharia de dados, modelagem e implantação de ML em profundidade."}
+];
+var LEVELS=["Todas","Foundational","Associate","Professional","Specialty"];
+var state={view:"home",level:"Todas",cert:null,mode:"prova",count:10,
+  questions:[],answers:[],flags:[],checked:[],idx:0,remain:0,totalTime:0,
+  startedAt:0,timer:null,lastResults:{},onlyWrong:false};
+var app=document.getElementById("app");
+
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){
+  var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function fmt(sec){sec=Math.max(0,sec);var h=Math.floor(sec/3600),
+  m=Math.floor(sec%3600/60),s=sec%60;
+  function p(n){return (n<10?"0":"")+n;}
+  return (h>0?h+":"+p(m):p(m))+":"+p(s);}
+function certByCode(code){return CERTS.filter(function(c){return c.code===code;})[0];}
+function scrollTop(){window.scrollTo(0,0);}
+
+/* ---------------- tela inicial ---------------- */
+function viewHome(){
+  stopTimer();setClock(false);
+  var counts={};CERTS.forEach(function(c){counts[c.level]=(counts[c.level]||0)+1;});
+  var list=CERTS.filter(function(c){return state.level==="Todas"||c.level===state.level;});
+  var totalQ=Object.keys(BANK).reduce(function(n,k){return n+BANK[k].length;},0);
+  var html="<h1>Escolha a certificação</h1>"+
+   "<p class='lede'>Mesma interface da prova real: cronômetro, marcação para revisão, "+
+   "navegador de questões e tela de revisão antes de encerrar. São "+totalQ+
+   " questões originais de estudo, com gabarito comentado ao final.</p>"+
+   "<div class='levels' role='group' aria-label='Filtrar por nível'>"+
+   LEVELS.map(function(l){
+     var n=l==="Todas"?CERTS.length:counts[l];
+     return "<button data-level='"+l+"' aria-pressed='"+(state.level===l)+"'>"+l+
+       "<span class='n'>"+n+"</span></button>";}).join("")+"</div>"+
+   "<div class='grid'>"+list.map(function(c){
+     var last=state.lastResults[c.code];
+     return "<article class='card'><div class='card-top'>"+
+       "<span class='badge b-"+c.level+"'>"+c.level.toUpperCase()+"</span>"+
+       "<span class='code'>"+c.code+"</span></div>"+
+       "<h3>"+esc(c.name)+"</h3><p class='desc'>"+esc(c.desc)+"</p>"+
+       (last?"<div class='last "+(last.pass?"pass":"fail")+"'>Última tentativa nesta sessão: "+
+         "<b>"+last.score+"/1000</b> · "+last.correct+"/"+last.total+" acertos · "+
+         (last.pass?"aprovado":"não aprovado")+"</div>":"")+
+       "<div class='meta'><div><b>"+c.q+"</b><span>questões (prova real)</span></div>"+
+       "<div><b>"+c.min+" min</b><span>duração</span></div>"+
+       "<div><b>"+c.pass+"</b><span>nota de aprovação</span></div>"+
+       "<div><b>"+BANK[c.code].length+"</b><span>no banco de treino</span></div></div>"+
+       "<button class='btn btn-primary btn-block' data-start='"+c.code+"'>Iniciar simulado</button></article>";
+   }).join("")+"</div>";
+  app.innerHTML=html;
+  app.querySelectorAll("[data-level]").forEach(function(b){
+    b.onclick=function(){state.level=b.dataset.level;viewHome();};});
+  app.querySelectorAll("[data-start]").forEach(function(b){
+    b.onclick=function(){state.cert=certByCode(b.dataset.start);
+      state.count=Math.min(10,BANK[state.cert.code].length);viewSetup();};});
+}
+
+/* ---------------- instruções / configuração ---------------- */
+function paceMinutes(c,n){return Math.max(1,Math.round(c.min*n/c.q));}
+function viewSetup(){
+  stopTimer();setClock(false);scrollTop();
+  var c=state.cert,bank=BANK[c.code].length;
+  var counts=[5,10,bank].filter(function(v,i,a){return v<=bank&&a.indexOf(v)===i;});
+  if(counts.indexOf(state.count)<0)state.count=counts[counts.length-1];
+  app.innerHTML="<div class='setup'><button class='linkbtn' id='back'>← Todas as certificações</button>"+
+   "<section class='panel'><div class='exam-head'>"+
+   "<span class='badge b-"+c.level+"'>"+c.level.toUpperCase()+"</span> "+
+   "<span class='code'>"+c.code+"</span><h1>"+esc(c.name)+"</h1></div>"+
+   "<div class='facts'>"+
+   "<div class='fact'><b>"+c.q+" questões</b><span>na prova real</span></div>"+
+   "<div class='fact'><b>"+c.min+" minutos</b><span>duração oficial</span></div>"+
+   "<div class='fact'><b>"+c.pass+" / 1000</b><span>nota mínima de aprovação</span></div>"+
+   "<div class='fact'><b>"+bank+" questões</b><span>no banco deste simulador</span></div></div>"+
+   "<h2>Instruções</h2><ul class='rules'>"+
+   "<li>Questões de múltipla escolha (uma resposta) e de múltiplas respostas (selecione DUAS).</li>"+
+   "<li>Use <b>Marcar para revisão</b> (⚑) para voltar a uma questão depois, como na prova real.</li>"+
+   "<li>Você pode navegar livremente e revisar tudo antes de encerrar. Sem penalidade por chute: responda todas.</li>"+
+   "<li>O tempo é proporcional ao ritmo oficial ("+Math.round(c.min/c.q*60)+"s por questão). Ao zerar, a prova encerra sozinha.</li></ul>"+
+   "<p class='field-label'>Modo</p><div class='choice-row'>"+
+   "<button class='choice' data-mode='prova' aria-pressed='"+(state.mode==="prova")+"'>"+
+   "<b>Prova cronometrada</b><span>Sem gabarito durante a prova. Resultado e comentários só no final — igual ao dia do exame.</span></button>"+
+   "<button class='choice' data-mode='estudo' aria-pressed='"+(state.mode==="estudo")+"'>"+
+   "<b>Estudo com feedback</b><span>Confira cada resposta na hora, com a explicação. Ideal para aprender o conteúdo.</span></button></div>"+
+   "<p class='field-label'>Quantidade de questões</p><div class='seg'>"+
+   counts.map(function(n){return "<button data-count='"+n+"' aria-pressed='"+(state.count===n)+"'>"+
+     n+(n===bank?" (banco completo)":"")+" · "+paceMinutes(c,n)+" min</button>";}).join("")+"</div>"+
+   "<button class='btn btn-primary btn-block' id='begin' style='font-size:16px;padding:14px'>Começar agora</button>"+
+   "<p class='note' style='margin-top:12px'>As questões e alternativas são embaralhadas a cada tentativa. "+
+   "Atalhos durante a prova: <kbd>1</kbd>–<kbd>5</kbd> escolher, <kbd>←</kbd>/<kbd>→</kbd> navegar, <kbd>F</kbd> marcar para revisão.</p>"+
+   "</section></div>";
+  document.getElementById("back").onclick=viewHome;
+  app.querySelectorAll("[data-mode]").forEach(function(b){
+    b.onclick=function(){state.mode=b.dataset.mode;viewSetup();};});
+  app.querySelectorAll("[data-count]").forEach(function(b){
+    b.onclick=function(){state.count=+b.dataset.count;viewSetup();};});
+  document.getElementById("begin").onclick=startExam;
+}
+
+/* ---------------- prova ---------------- */
+function startExam(){
+  var c=state.cert;
+  var picked=shuffle(BANK[c.code]).slice(0,state.count);
+  state.questions=picked.map(function(q){
+    var correct=Array.isArray(q[3])?q[3]:[q[3]];
+    var order=shuffle(q[2].map(function(_,i){return i;}));
+    return {domain:q[0],text:q[1],
+      options:order.map(function(i){return q[2][i];}),
+      correct:correct.map(function(i){return order.indexOf(i);}).sort(),
+      multi:correct.length>1,expl:q[4]};
+  });
+  state.answers=state.questions.map(function(){return [];});
+  state.flags=state.questions.map(function(){return false;});
+  state.checked=state.questions.map(function(){return false;});
+  state.idx=0;
+  state.totalTime=paceMinutes(c,state.count)*60;
+  state.remain=state.totalTime;
+  state.startedAt=Date.now();
+  setClock(true);startTimer();viewQuestion();scrollTop();
+}
+function setClock(on){
+  document.getElementById("examClock").className="exam-clock"+(on?" on":"");
+  if(on)updateClock();
+}
+function updateClock(){
+  document.getElementById("clockTimer").textContent=fmt(state.remain);
+  document.getElementById("clockTimer").className="timer"+(state.remain<=300?" low":"");
+  document.getElementById("clockQ").textContent=
+    "Questão "+(state.idx+1)+" de "+state.questions.length;
+  var rev=document.getElementById("revTime");
+  if(rev)rev.textContent=fmt(state.remain);
+}
+function startTimer(){
+  stopTimer();
+  state.timer=setInterval(function(){
+    state.remain--;
+    if(state.remain<=0){state.remain=0;updateClock();finishExam(true);return;}
+    updateClock();
+  },1000);
+}
+function stopTimer(){if(state.timer){clearInterval(state.timer);state.timer=null;}}
+
+function viewQuestion(){
+  var i=state.idx,q=state.questions[i],ans=state.answers[i];
+  var answered=state.answers.filter(function(a){return a.length>0;}).length;
+  var study=state.mode==="estudo",checked=state.checked[i];
+  var isRight=checked&&sameSet(ans,q.correct);
+  updateClock();
+  var html="<div class='exam'><section class='panel'>"+
+   "<div class='exam-bar'><span class='where'>Questão "+(i+1)+" de "+state.questions.length+"</span>"+
+   "<span class='note'>"+answered+" respondida(s)</span><div class='spacer'></div>"+
+   "<button class='flag-btn' id='flag' aria-pressed='"+state.flags[i]+"'>⚑ "+
+   (state.flags[i]?"Marcada p/ revisão":"Marcar p/ revisão")+"</button>"+
+   "<button class='btn' id='navBtn'>☰ Questões</button></div>"+
+   "<div class='progress'><i style='width:"+Math.round(answered/state.questions.length*100)+"%'></i></div>"+
+   "<div class='domain'>"+esc(q.domain)+"</div>"+
+   "<p class='qtext'>"+esc(q.text)+"</p>"+
+   "<p class='pick'>"+(q.multi?"Selecione DUAS respostas.":"Selecione UMA resposta.")+"</p>"+
+   "<div class='opts'>"+q.options.map(function(opt,j){
+     var cls="opt"+(q.multi?" multi":"");
+     if(checked){
+       if(q.correct.indexOf(j)>=0)cls+=" correct";
+       else if(ans.indexOf(j)>=0)cls+=" wrong";
+     }
+     return "<button class='"+cls+"' data-opt='"+j+"' aria-pressed='"+(ans.indexOf(j)>=0)+"'"+
+       (checked?" disabled":"")+"><span class='letter'>"+String.fromCharCode(65+j)+"</span>"+
+       "<span>"+esc(opt)+"</span></button>";
+   }).join("")+"</div>";
+  if(study&&checked){
+    html+="<div class='feedback "+(isRight?"ok":"no")+"'><b>"+
+      (isRight?"✓ Correto":"✗ Incorreto — resposta certa: "+
+        q.correct.map(function(j){return String.fromCharCode(65+j);}).join(" e "))+
+      "</b>"+esc(q.expl)+"</div>";
+  }
+  html+="<div class='exam-nav'>"+
+   "<button class='btn' id='prev' "+(i===0?"disabled":"")+">← Anterior</button>"+
+   "<button class='btn' id='reviewBtn'>Revisar todas</button><div class='spacer'></div>";
+  if(study&&!checked){
+    html+="<button class='btn btn-blue' id='check' "+(ans.length?"":"disabled")+">Verificar resposta</button>";
+  }
+  if(i<state.questions.length-1){
+    html+="<button class='btn btn-primary' id='next'>Próxima →</button>";
+  }else{
+    html+="<button class='btn btn-primary' id='next'>Ir para revisão →</button>";
+  }
+  html+="</div><p class='kbd-hint'>Atalhos: <kbd>1</kbd>–<kbd>"+q.options.length+
+    "</kbd> escolher · <kbd>←</kbd>/<kbd>→</kbd> navegar · <kbd>F</kbd> marcar p/ revisão</p>"+
+    "</section></div>";
+  app.innerHTML=html;
+
+  app.querySelectorAll("[data-opt]").forEach(function(b){
+    b.onclick=function(){choose(+b.dataset.opt);};});
+  document.getElementById("flag").onclick=function(){
+    state.flags[i]=!state.flags[i];viewQuestion();};
+  document.getElementById("navBtn").onclick=openDrawer;
+  document.getElementById("reviewBtn").onclick=viewReview;
+  var prev=document.getElementById("prev");
+  if(prev)prev.onclick=function(){if(state.idx>0){state.idx--;viewQuestion();scrollTop();}};
+  document.getElementById("next").onclick=function(){
+    if(state.idx<state.questions.length-1){state.idx++;viewQuestion();scrollTop();}
+    else viewReview();};
+  var check=document.getElementById("check");
+  if(check)check.onclick=function(){state.checked[i]=true;viewQuestion();};
+}
+function sameSet(a,b){
+  if(a.length!==b.length)return false;
+  var x=a.slice().sort(),y=b.slice().sort();
+  return x.every(function(v,i){return v===y[i];});
+}
+function choose(j){
+  var i=state.idx,q=state.questions[i];
+  if(state.mode==="estudo"&&state.checked[i])return;
+  if(q.multi){
+    var pos=state.answers[i].indexOf(j);
+    if(pos>=0)state.answers[i].splice(pos,1);
+    else if(state.answers[i].length<q.correct.length)state.answers[i].push(j);
+    else{state.answers[i].shift();state.answers[i].push(j);}
+  }else{
+    state.answers[i]=[j];
+  }
+  viewQuestion();
+}
+
+/* navegador de questões */
+function openDrawer(){
+  var grid=document.getElementById("navGrid");
+  grid.innerHTML=state.questions.map(function(_,i){
+    var cls=(state.answers[i].length?"answered":"")+(i===state.idx?" current":"");
+    return "<button class='"+cls+"' data-go='"+i+"'>"+(i+1)+
+      (state.flags[i]?"<span class='flagdot'>⚑</span>":"")+"</button>";
+  }).join("");
+  grid.querySelectorAll("[data-go]").forEach(function(b){
+    b.onclick=function(){state.idx=+b.dataset.go;closeDrawer();viewQuestion();scrollTop();};});
+  document.getElementById("drawer").className="drawer on";
+}
+function closeDrawer(){document.getElementById("drawer").className="drawer";}
+document.getElementById("drawerClose").onclick=closeDrawer;
+document.getElementById("drawer").addEventListener("click",function(e){
+  if(e.target===this)closeDrawer();});
+document.getElementById("drawerReview").onclick=function(){closeDrawer();viewReview();};
+
+/* ---------------- revisão antes de encerrar ---------------- */
+function viewReview(){
+  scrollTop();updateClock();
+  var answered=state.answers.filter(function(a){return a.length>0;}).length;
+  var flagged=state.flags.filter(Boolean).length;
+  app.innerHTML="<div class='exam'><section class='panel'>"+
+   "<div class='exam-bar'><span class='where'>Revisão da prova</span>"+
+   "<span class='note'>"+answered+" de "+state.questions.length+" respondidas · "+
+   flagged+" marcada(s) para revisão · tempo restante <span id='revTime'>"+fmt(state.remain)+"</span></span></div>"+
+   "<p class='note'>Toque em uma questão para voltar a ela. Quando estiver pronto, encerre a prova — "+
+   "depois de encerrar não é possível alterar respostas.</p>"+
+   "<div class='rev-list'>"+state.questions.map(function(q,i){
+     var st=state.answers[i].length?
+       "<span class='status ok'>Respondida</span>":"<span class='status miss'>Em branco</span>";
+     if(state.flags[i])st+=" <span class='status flag'>⚑ Revisar</span>";
+     return "<button class='rev-item' data-go='"+i+"'>"+
+       "<span class='rev-num"+(state.answers[i].length?" answered":"")+"'>"+(i+1)+"</span>"+
+       "<span class='grow'><span class='snippet'>"+esc(q.text)+"</span><br>"+st+"</span>"+
+       "<span aria-hidden='true'>›</span></button>";
+   }).join("")+"</div>"+
+   "<div class='exam-nav'><button class='btn' id='backQ'>← Voltar às questões</button>"+
+   "<div class='spacer'></div>"+
+   "<button class='btn btn-danger' id='endBtn'>Encerrar prova</button></div>"+
+   "</section></div>";
+  app.querySelectorAll("[data-go]").forEach(function(b){
+    b.onclick=function(){state.idx=+b.dataset.go;viewQuestion();scrollTop();};});
+  document.getElementById("backQ").onclick=function(){viewQuestion();scrollTop();};
+  document.getElementById("endBtn").onclick=confirmEnd;
+}
+function confirmEnd(){
+  var blank=state.answers.filter(function(a){return !a.length;}).length;
+  document.getElementById("modalText").textContent=
+    (blank>0?"Você ainda tem "+blank+" questão(ões) em branco. Sem penalidade por chute — vale responder todas. ":"")+
+    "Ao encerrar, você verá a pontuação estimada e o gabarito comentado. Não será possível alterar as respostas.";
+  document.getElementById("modal").className="modal on";
+}
+document.getElementById("modalCancel").onclick=function(){
+  document.getElementById("modal").className="modal";};
+document.getElementById("modalConfirm").onclick=function(){
+  document.getElementById("modal").className="modal";finishExam(false);};
+
+/* ---------------- resultado ---------------- */
+function finishExam(timeUp){
+  stopTimer();setClock(false);closeDrawer();scrollTop();
+  var c=state.cert,total=state.questions.length;
+  var correct=state.questions.filter(function(q,i){
+    return sameSet(state.answers[i],q.correct);}).length;
+  var score=Math.max(100,Math.round(correct/total*1000));
+  var pass=score>=c.pass;
+  var used=state.totalTime-state.remain;
+  state.lastResults[c.code]={score:score,correct:correct,total:total,pass:pass};
+  state.onlyWrong=false;
+
+  var domains={};
+  state.questions.forEach(function(q,i){
+    if(!domains[q.domain])domains[q.domain]={ok:0,n:0};
+    domains[q.domain].n++;
+    if(sameSet(state.answers[i],q.correct))domains[q.domain].ok++;
+  });
+  var domainRows=Object.keys(domains).sort().map(function(d){
+    var v=domains[d],pct=Math.round(v.ok/v.n*100);
+    var cls=pct<50?"weak":(pct<75?"mid":"");
+    return "<div class='bar-row'><span>"+esc(d)+"</span>"+
+      "<span class='track'><i class='"+cls+"' style='width:"+pct+"%'></i></span>"+
+      "<span>"+v.ok+"/"+v.n+" · "+pct+"%</span></div>";
+  }).join("");
+
+  app.innerHTML="<div class='exam'><section class='panel'>"+
+   "<div class='exam-head'><span class='badge b-"+c.level+"'>"+c.level.toUpperCase()+"</span> "+
+   "<span class='code'>"+c.code+"</span><h1>Resultado — "+esc(c.name)+"</h1>"+
+   (timeUp?"<p class='note'>⏰ O tempo acabou e a prova foi encerrada automaticamente.</p>":"")+"</div>"+
+   "<div class='score-hero'><div><div class='score-num'>"+score+"<small> / 1000</small></div>"+
+   "<div class='note'>pontuação estimada · aprovação a partir de "+c.pass+"</div></div>"+
+   "<div><div class='verdict "+(pass?"pass":"fail")+"'>"+(pass?"✓ APROVADO":"✗ NÃO APROVADO")+"</div>"+
+   "<div class='note'>"+correct+" de "+total+" acertos ("+Math.round(correct/total*100)+"%) · "+
+   "tempo usado "+fmt(used)+" de "+fmt(state.totalTime)+"</div></div></div>"+
+   "<h2>Desempenho por domínio</h2>"+domainRows+
+   "<div class='exam-nav'><button class='btn' id='homeBtn'>Outras certificações</button>"+
+   "<button class='btn' id='wrongBtn' aria-pressed='false'>Ver só as que errei</button>"+
+   "<div class='spacer'></div>"+
+   "<button class='btn btn-primary' id='retryBtn'>Refazer este simulado</button></div>"+
+   "<h2 style='margin-top:26px'>Gabarito comentado</h2><div id='reviewList'></div>"+
+   "</section></div>";
+
+  function renderReview(){
+    var items=state.questions.map(function(q,i){
+      var ok=sameSet(state.answers[i],q.correct);
+      if(state.onlyWrong&&ok)return "";
+      function letters(arr){return arr.length?
+        arr.slice().sort().map(function(j){
+          return String.fromCharCode(65+j)+") "+esc(q.options[j]);}).join("<br>"):"(em branco)";}
+      return "<details class='review-q'"+(ok?"":" open")+"><summary>"+
+        "<span class='tag "+(ok?"ok":"no")+"'>"+(ok?"ACERTOU":"ERROU")+"</span> "+
+        "Questão "+(i+1)+" · "+esc(q.domain)+"</summary><div class='body'>"+
+        "<p class='qtext' style='font-size:16px'>"+esc(q.text)+"</p>"+
+        "<p class='ans-line'><b>Sua resposta:</b><br>"+letters(state.answers[i])+"</p>"+
+        (ok?"":"<p class='ans-line'><b>Resposta correta:</b><br>"+letters(q.correct)+"</p>")+
+        "<div class='expl'><b>Por quê:</b> "+esc(q.expl)+"</div></div></details>";
+    }).join("");
+    document.getElementById("reviewList").innerHTML=
+      items||"<p class='note'>Nenhum erro — prova perfeita. 🎉</p>";
+  }
+  renderReview();
+  document.getElementById("homeBtn").onclick=viewHome;
+  document.getElementById("retryBtn").onclick=startExam;
+  document.getElementById("wrongBtn").onclick=function(){
+    state.onlyWrong=!state.onlyWrong;
+    this.setAttribute("aria-pressed",state.onlyWrong);
+    this.textContent=state.onlyWrong?"Ver todas as questões":"Ver só as que errei";
+    renderReview();};
+}
+
+/* atalhos de teclado durante a prova */
+document.addEventListener("keydown",function(e){
+  if(!state.questions.length||!document.querySelector(".exam .opts"))return;
+  if(document.getElementById("modal").className.indexOf("on")>=0)return;
+  var q=state.questions[state.idx];
+  if(e.key>="1"&&e.key<="9"){
+    var j=+e.key-1;if(j<q.options.length)choose(j);
+  }else if(e.key==="ArrowRight"){
+    if(state.idx<state.questions.length-1){state.idx++;viewQuestion();}
+  }else if(e.key==="ArrowLeft"){
+    if(state.idx>0){state.idx--;viewQuestion();}
+  }else if(e.key.toLowerCase()==="f"){
+    state.flags[state.idx]=!state.flags[state.idx];viewQuestion();
+  }
+});
+
+viewHome();
+</script>
+</body>
+</html>
